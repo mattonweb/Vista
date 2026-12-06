@@ -8,7 +8,10 @@ Vista plans forward; it does not track what was actually spent.
 Phase 1 is one monthly budget for a working household that rents. On first launch, a six-step wizard asks who the
 plan is for, then walks through paychecks and deductions, rent, fixed expenses and variable expenses, each starting
 from a typical US figure the person can change, and ends with a summary: take-home pay, every expense, and what is
-left over each month and each year. Planning for a home you own arrives in a later phase.
+left over each month and each year. Deductions from pay can be a percentage or a set amount, such as a health
+insurance premium, and every line shows its share of gross pay or of all expenses. A bill paid quarterly, twice a year
+or yearly can be given the month it is due; the summary then shows the first twelve months one by one, with each bill
+in the months it lands in, and names the tightest month. Planning for a home you own arrives in a later phase.
 
 Vista keeps a plan in a file of its own (a `.vista` file) wherever the person saves it. It keeps no other copy.
 

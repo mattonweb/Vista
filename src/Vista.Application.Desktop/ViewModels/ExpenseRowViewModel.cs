@@ -20,6 +20,7 @@ internal sealed partial class ExpenseRowViewModel : ObservableObject
     {
         this.Name = string.Empty;
         this.Frequency = Choices.For(PaymentFrequency.Monthly);
+        this.DueMonth = Choices.For((MonthOfYear?)null);
     }
 
     /// <summary>
@@ -32,6 +33,7 @@ internal sealed partial class ExpenseRowViewModel : ObservableObject
         this.Name = line.Name.Value;
         this.Amount = line.Amount.Dollars;
         this.Frequency = Choices.For(line.Frequency);
+        this.DueMonth = Choices.For(line.DueMonth);
     }
 
     #endregion Constructors
@@ -56,7 +58,23 @@ internal sealed partial class ExpenseRowViewModel : ObservableObject
     /// Gets or sets how often the payment comes due.
     /// </summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TakesDueMonth))]
     public partial Choice<PaymentFrequency> Frequency { get; set; }
+
+    /// <summary>
+    /// Gets or sets a month the payment comes due, or none to spread it evenly. It counts only while
+    /// <see cref="TakesDueMonth"/> is <see langword="true"/>; the choice is kept meanwhile, in case the person changes
+    /// the frequency back.
+    /// </summary>
+    [ObservableProperty]
+    public partial Choice<MonthOfYear?> DueMonth { get; set; }
+
+    /// <summary>
+    /// Gets a value indicating whether the payment can have a due month: it is quarterly, twice a year or yearly. The
+    /// plans adapter places only these in their due months.
+    /// </summary>
+    public bool TakesDueMonth =>
+        this.Frequency.Value is PaymentFrequency.Quarterly or PaymentFrequency.TwiceAYear or PaymentFrequency.Yearly;
 
     /// <summary>
     /// Gets what keeps the expense from being part of the budget, or an empty string when nothing does.
@@ -97,6 +115,7 @@ internal sealed partial class ExpenseRowViewModel : ObservableObject
             Name = new LineName(this.Name.Trim()),
             Amount = new Money(amount.Value),
             Frequency = this.Frequency.Value,
+            DueMonth = this.TakesDueMonth ? this.DueMonth.Value : null,
         };
     }
 

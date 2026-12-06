@@ -177,7 +177,13 @@ internal static class PlanFileMapper
     /// <returns>The entry.</returns>
     private static LineEntry ToEntry(BudgetLine line)
     {
-        return new LineEntry { Name = line.Name.Value, Amount = line.Amount.Dollars, Frequency = line.Frequency };
+        return new LineEntry
+        {
+            Name = line.Name.Value,
+            Amount = line.Amount.Dollars,
+            Frequency = line.Frequency,
+            DueMonth = line.DueMonth is MonthOfYear due ? due.Month : null,
+        };
     }
 
     /// <summary>
@@ -258,6 +264,7 @@ internal static class PlanFileMapper
             Name = new LineName(entry.Name),
             Amount = new Money(entry.Amount),
             Frequency = Known(entry.Frequency),
+            DueMonth = entry.DueMonth is int due ? new MonthOfYear(due) : null,
         };
     }
 

@@ -77,6 +77,10 @@ public sealed class PlanFilesTests
             plan.Budget.Income.FixedDeductions[0],
             opening.Plan.Budget.Income.FixedDeductions[0],
             "The set-amount deduction should read back as saved.");
+        Assert.AreEqual(
+            plan.Budget.FixedExpenses[0],
+            opening.Plan.Budget.FixedExpenses[0],
+            "A bill's due month should read back as saved.");
     }
 
     /// <summary>
@@ -204,6 +208,27 @@ public sealed class PlanFilesTests
     }
 
     /// <summary>
+    /// Unit test to verify that a due month past December makes the file read as not a plan.
+    /// </summary>
+    [TestMethod]
+    public async Task OpenAsync_DueMonthThirteen_ReturnsNotAPlan()
+    {
+        // Arrange (Given)
+        await this._files!.SaveAsync(Location, Sample());
+        string text = await this._fileSystem!.File.ReadAllTextAsync(Location.Value);
+        await this._fileSystem.File.WriteAllTextAsync(Location.Value, text.Replace("\"dueMonth\": 3", "\"dueMonth\": 13", StringComparison.Ordinal));
+
+        // Act (When)
+        PlanOpening opening = await this._files.OpenAsync(Location);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            PlanOpenStatus.NotAPlan,
+            opening.Status,
+            "A due month past December should make the file read as not a plan.");
+    }
+
+    /// <summary>
     /// Unit test to verify that a file whose values a plan cannot hold reads as not a plan.
     /// </summary>
     [TestMethod]
@@ -289,7 +314,16 @@ public sealed class PlanFilesTests
                     ],
                 },
                 Housing = new Housing { Kind = HousingKind.Rent, Payment = rent },
-                FixedExpenses = [],
+                FixedExpenses =
+                [
+                    new BudgetLine
+                    {
+                        Name = new LineName("Car insurance"),
+                        Amount = new Money(600m),
+                        Frequency = PaymentFrequency.TwiceAYear,
+                        DueMonth = new MonthOfYear(3),
+                    },
+                ],
                 VariableExpenses = [],
             },
         };

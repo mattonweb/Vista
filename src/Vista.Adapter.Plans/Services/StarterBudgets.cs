@@ -182,8 +182,9 @@ internal sealed class StarterBudgets : IStarterBudgets
             // hobbies a renter starting out may not have.
             Line("Entertainment", 100m, PaymentFrequency.Monthly),
 
-            // Birthdays and holidays as one yearly sum, near the National Retail Federation's holiday gift surveys.
-            Line("Gifts", 600m, PaymentFrequency.Yearly),
+            // Birthdays and holidays as one yearly sum, near the National Retail Federation's holiday gift surveys, due
+            // in December, when most of it is spent.
+            DueLine("Gifts", 600m, PaymentFrequency.Yearly, new MonthOfYear(12)),
 
             // A personal choice, so it starts at zero for the person to enter their own.
             Line("Giving", 0m, PaymentFrequency.Monthly),
@@ -213,6 +214,25 @@ internal sealed class StarterBudgets : IStarterBudgets
     private static BudgetLine Line(string name, decimal dollars, PaymentFrequency frequency)
     {
         return new BudgetLine { Name = new LineName(name), Amount = new Money(dollars), Frequency = frequency };
+    }
+
+    /// <summary>
+    /// Gets a budget line that comes due in a particular month.
+    /// </summary>
+    /// <param name="name">Its name.</param>
+    /// <param name="dollars">One payment, in dollars.</param>
+    /// <param name="frequency">How often it comes due: quarterly, twice a year or yearly.</param>
+    /// <param name="due">A month it comes due.</param>
+    /// <returns>The line.</returns>
+    private static BudgetLine DueLine(string name, decimal dollars, PaymentFrequency frequency, MonthOfYear due)
+    {
+        return new BudgetLine
+        {
+            Name = new LineName(name),
+            Amount = new Money(dollars),
+            Frequency = frequency,
+            DueMonth = due,
+        };
     }
 
     #endregion Private Methods

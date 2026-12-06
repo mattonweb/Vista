@@ -56,5 +56,43 @@ public sealed class BudgetMonthTests
             "A month past December should throw ArgumentOutOfRangeException.");
     }
 
+    /// <summary>
+    /// Unit test to verify that adding months past December carries into the next year.
+    /// </summary>
+    [TestMethod]
+    public void AddMonths_PastDecember_CarriesIntoNextYear()
+    {
+        // Arrange (Given)
+        BudgetMonth november = new BudgetMonth(2026, 11);
+
+        // Act (When)
+        BudgetMonth later = november.AddMonths(3);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            new BudgetMonth(2027, 2),
+            later,
+            "Three months after November 2026 should be February 2027.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that adding no months gives the same month.
+    /// </summary>
+    [TestMethod]
+    public void AddMonths_Zero_ReturnsSameMonth()
+    {
+        // Arrange (Given)
+        BudgetMonth december = new BudgetMonth(2026, 12);
+
+        // Act (When)
+        BudgetMonth later = december.AddMonths(0);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            december,
+            later,
+            "Adding no months should give the same month.");
+    }
+
     #endregion Public Methods
 }

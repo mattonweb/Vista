@@ -20,4 +20,11 @@ public sealed record BudgetLine
     /// Gets how often the payment comes due.
     /// </summary>
     required public PaymentFrequency Frequency { get; init; }
+
+    /// <summary>
+    /// Gets a month a quarterly, twice-a-year or yearly payment comes due; the others follow at its frequency, every
+    /// three, six or twelve months. <see langword="null"/> spreads the payment evenly over the year. A payment made
+    /// monthly or more often has no due month, and one set on it is ignored.
+    /// </summary>
+    public MonthOfYear? DueMonth { get; init; }
 }

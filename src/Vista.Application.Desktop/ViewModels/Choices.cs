@@ -2,6 +2,7 @@ namespace Vista.Application.Desktop.ViewModels;
 
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Globalization;
 using System.Linq;
 using Vista.Adapter.Plans.Contracts;
 using Vista.Application.Desktop.DTOs;
@@ -40,6 +41,17 @@ internal static class Choices
         new Choice<DeductionKind>(DeductionKind.Benefit, "Benefit"));
 
     /// <summary>
+    /// Gets the month a quarterly, twice-a-year or yearly bill comes due, or none, to spread it evenly over the year.
+    /// </summary>
+    public static IReadOnlyList<Choice<MonthOfYear?>> DueMonths { get; } =
+    [
+        new Choice<MonthOfYear?>(null, "Spread evenly"),
+        .. Enumerable.Range(1, 12).Select(month => new Choice<MonthOfYear?>(
+            new MonthOfYear(month),
+            CultureInfo.GetCultureInfo("en-US").DateTimeFormat.GetMonthName(month))),
+    ];
+
+    /// <summary>
     /// Gets the entry for a frequency.
     /// </summary>
     /// <param name="frequency">The frequency.</param>
@@ -67,5 +79,15 @@ internal static class Choices
     public static Choice<DeductionKind> For(DeductionKind kind)
     {
         return DeductionKinds.First(choice => choice.Value == kind);
+    }
+
+    /// <summary>
+    /// Gets the entry for a due month.
+    /// </summary>
+    /// <param name="month">The month; <see langword="null"/> for none.</param>
+    /// <returns>The entry.</returns>
+    public static Choice<MonthOfYear?> For(MonthOfYear? month)
+    {
+        return DueMonths.First(choice => choice.Value == month);
     }
 }

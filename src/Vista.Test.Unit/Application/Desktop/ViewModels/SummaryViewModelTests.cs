@@ -66,6 +66,29 @@ public sealed class SummaryViewModelTests
     #region Public Methods
 
     /// <summary>
+    /// Unit test to verify that with no bill due in a particular month, the month-by-month view is hidden, and the
+    /// tightest month is the first, named with what is left over.
+    /// </summary>
+    [TestMethod]
+    public void MonthByMonth_NoDueMonths_IsHiddenAndNamesFirstMonth()
+    {
+        // Arrange (Given)
+        SummaryViewModel summary = this._summary!;
+
+        // Act (When)
+        bool shown = summary.IsMonthByMonthShown;
+
+        // Assert (Then)
+        Assert.IsFalse(
+            shown,
+            "The month-by-month view should be hidden when every month is alike.");
+        Assert.AreEqual(
+            "January 2027 is the tightest month, with $3,250.00 left over.",
+            summary.TightestMonth,
+            "Take-home pay of $4,550 less $1,300 of expenses should leave $3,250 in the first month.");
+    }
+
+    /// <summary>
     /// Unit test to verify that an expense's row shows its share of every expense as a percentage to a tenth.
     /// </summary>
     [TestMethod]

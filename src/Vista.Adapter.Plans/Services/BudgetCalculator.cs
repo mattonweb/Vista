@@ -16,6 +16,11 @@ internal sealed class BudgetCalculator : IBudgetCalculator
     /// </summary>
     private const decimal MonthsPerYear = 12m;
 
+    /// <summary>
+    /// The number of months the month-by-month view covers: the budget's first year.
+    /// </summary>
+    private const int MonthsShown = 12;
+
     #region Public Methods
 
     /// <inheritdoc/>
@@ -32,6 +37,14 @@ internal sealed class BudgetCalculator : IBudgetCalculator
         decimal fixedTotal = housingCost + budget.FixedExpenses.Sum(Yearly);
         decimal variableTotal = budget.VariableExpenses.Sum(Yearly);
         decimal expenseTotal = fixedTotal + variableTotal;
+        ImmutableArray<BudgetLine> expenses = [housing, .. budget.FixedExpenses, .. budget.VariableExpenses];
+        BudgetMonth starts = budget.Starts;
+        ImmutableArray<MonthSummary> months =
+        [
+            .. Enumerable.Range(0, MonthsShown)
+                .Select(starts.AddMonths)
+                .Select(month => Month(month, takeHomePay, expenses)),
+        ];
         return new BudgetSummary
         {
             GrossPay = Amount(grossPay),
@@ -52,6 +65,9 @@ internal sealed class BudgetCalculator : IBudgetCalculator
             ExpenseTotal = Amount(expenseTotal),
             Difference = Amount(takeHomePay - expenseTotal),
             HousingShareOfGrossPay = ShareOf(housingCost, grossPay),
+            Months = months,
+            TightestMonth = months.OrderBy(month => month.Difference.Dollars).First(),
+            HasDueMonths = expenses.Any(HasDueMonth),
         };
     }
 
@@ -107,6 +123,56 @@ internal sealed class BudgetCalculator : IBudgetCalculator
     private static decimal Yearly(BudgetLine line)
     {
         return Yearly(line.Amount, line.Frequency);
+    }
+
+    /// <summary>
+    /// Gets whether a line comes due in particular months: it has a due month and is paid less often than monthly.
+    /// </summary>
+    /// <param name="line">The line.</param>
+    /// <returns><see langword="true"/> when the line falls only in its due months.</returns>
+    private static bool HasDueMonth(BudgetLine line)
+    {
+        return line.DueMonth is not null && PaymentsPerYear(line.Frequency) < MonthsPerYear;
+    }
+
+    /// <summary>
+    /// Gets what a line costs in one calendar month: a whole payment in a month it comes due and nothing in the
+    /// others, when it has a due month; otherwise a twelfth of its year's worth.
+    /// </summary>
+    /// <param name="line">The line.</param>
+    /// <param name="month">The calendar month, from 1 for January to 12 for December.</param>
+    /// <returns>The month's cost, in dollars, unrounded.</returns>
+    private static decimal CostIn(BudgetLine line, int month)
+    {
+        if (line.DueMonth is not MonthOfYear due || !HasDueMonth(line))
+        {
+            return Yearly(line) / MonthsPerYear;
+        }
+
+        // Every three, six or twelve months from the due month, whichever year it is in.
+        int monthsBetween = (int)(MonthsPerYear / PaymentsPerYear(line.Frequency));
+        bool isDue = (month - due.Month + 12) % monthsBetween == 0;
+        return isDue ? line.Amount.Dollars : 0m;
+    }
+
+    /// <summary>
+    /// Gets what one month of the budget adds up to.
+    /// </summary>
+    /// <param name="month">The month.</param>
+    /// <param name="takeHomePay">The year's take-home pay, in dollars, unrounded.</param>
+    /// <param name="expenses">Every expense, housing included.</param>
+    /// <returns>The month's summary.</returns>
+    private static MonthSummary Month(BudgetMonth month, decimal takeHomePay, ImmutableArray<BudgetLine> expenses)
+    {
+        decimal monthlyTakeHomePay = takeHomePay / MonthsPerYear;
+        decimal monthlyExpenses = expenses.Sum(line => CostIn(line, month.Month));
+        return new MonthSummary
+        {
+            Month = month,
+            TakeHomePay = Cents(monthlyTakeHomePay),
+            Expenses = Cents(monthlyExpenses),
+            Difference = Cents(monthlyTakeHomePay - monthlyExpenses),
+        };
     }
 
     /// <summary>

@@ -7,7 +7,8 @@
   <!--
     A budget's summary, laid out as a monthly budget spreadsheet: a section each for income, fixed expenses and
     variable expenses, each row a month's and a year's worth and its share, then the bottom line. A section's heading
-    says what its shares are measured against. The wizard's review and the budget page both show it.
+    says what its shares are measured against. When a bill has a month it is due, a last section shows the first
+    twelve months one by one. The wizard's review and the budget page both show it.
   -->
   <UserControl.Styles>
     <Style Selector="Border.card">
@@ -26,6 +27,9 @@
       <Setter Property="Opacity" Value="0.6" />
       <Setter Property="FontSize" Value="12" />
       <Setter Property="TextAlignment" Value="Right" />
+    </Style>
+    <Style Selector="TextBlock.columnHead.centered">
+      <Setter Property="TextAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBlock.amount">
       <Setter Property="TextAlignment" Value="Right" />
@@ -52,6 +56,9 @@
     <Style Selector="Border.row.total TextBlock">
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
+    <Style Selector="Border.row.tightest TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
   </UserControl.Styles>
   <UserControl.DataTemplates>
     <DataTemplate DataType="dto:SummaryRow">
@@ -64,12 +71,22 @@
         </Grid>
       </Border>
     </DataTemplate>
+    <DataTemplate DataType="dto:MonthRow">
+      <Border Classes="row" Classes.tightest="{Binding IsTightest}">
+        <Grid ColumnDefinitions="*,140,140,140">
+          <TextBlock Text="{Binding Month}" />
+          <TextBlock Grid.Column="1" Classes="amount" Text="{Binding TakeHomePay}" />
+          <TextBlock Grid.Column="2" Classes="amount" Text="{Binding Expenses}" />
+          <TextBlock Grid.Column="3" Classes="amount" Text="{Binding Difference}" />
+        </Grid>
+      </Border>
+    </DataTemplate>
   </UserControl.DataTemplates>
   <StackPanel Spacing="12">
     <Grid ColumnDefinitions="*,140,140,90" Margin="17,0">
-      <TextBlock Grid.Column="1" Classes="columnHead" Text="Monthly" />
-      <TextBlock Grid.Column="2" Classes="columnHead" Text="Yearly" />
-      <TextBlock Grid.Column="3" Classes="columnHead" Text="Share" />
+      <TextBlock Grid.Column="1" Classes="columnHead centered" Text="Monthly" />
+      <TextBlock Grid.Column="2" Classes="columnHead centered" Text="Yearly" />
+      <TextBlock Grid.Column="3" Classes="columnHead centered" Text="Share" />
     </Grid>
     <Border Classes="card">
       <StackPanel>
@@ -103,6 +120,20 @@
         <TextBlock Classes="section" Text="Each month" />
         <ItemsControl ItemsSource="{Binding ResultRows}" AutomationProperties.Name="Each month" />
         <TextBlock Text="{Binding HousingShare}" Opacity="0.7" Margin="0,10,0,0" />
+      </StackPanel>
+    </Border>
+    <Border Classes="card" IsVisible="{Binding IsMonthByMonthShown}">
+      <StackPanel>
+        <TextBlock Classes="section" Text="Month by month" />
+        <TextBlock TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,8"
+                   Text="A bill paid quarterly, twice a year or yearly lands in full in the months it is due; everything else, pay included, is a month's average." />
+        <Grid ColumnDefinitions="*,140,140,140">
+          <TextBlock Grid.Column="1" Classes="columnHead" Text="Take-home pay" />
+          <TextBlock Grid.Column="2" Classes="columnHead" Text="Expenses" />
+          <TextBlock Grid.Column="3" Classes="columnHead" Text="Left over" />
+        </Grid>
+        <ItemsControl ItemsSource="{Binding MonthRows}" AutomationProperties.Name="Month by month" />
+        <TextBlock Text="{Binding TightestMonth}" Opacity="0.7" Margin="0,10,0,0" />
       </StackPanel>
     </Border>
   </StackPanel>

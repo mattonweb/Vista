@@ -80,4 +80,20 @@ public sealed record BudgetSummary
     /// there is no gross pay to compare it with.
     /// </summary>
     required public Percentage? HousingShareOfGrossPay { get; init; }
+
+    /// <summary>
+    /// Gets the budget's first twelve months, from the month it starts, each with its bills in the months they come
+    /// due.
+    /// </summary>
+    required public ImmutableArray<MonthSummary> Months { get; init; }
+
+    /// <summary>
+    /// Gets the month of <see cref="Months"/> with the least left over; the earliest such month when several tie.
+    /// </summary>
+    required public MonthSummary TightestMonth { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether any bill has a due month, so that the months differ from one another.
+    /// </summary>
+    required public bool HasDueMonths { get; init; }
 }

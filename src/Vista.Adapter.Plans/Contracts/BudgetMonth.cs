@@ -32,4 +32,17 @@ public readonly record struct BudgetMonth
     /// Gets the month, from 1 for January to 12 for December.
     /// </summary>
     public int Month { get; }
+
+    /// <summary>
+    /// Gets the month a number of months later, crossing into later years as needed.
+    /// </summary>
+    /// <param name="months">How many months later; zero for this month.</param>
+    /// <returns>The later month.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The number is negative, or the later month is after 9999.</exception>
+    public BudgetMonth AddMonths(int months)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(months);
+        int monthsSinceYearOne = ((this.Year - 1) * 12) + (this.Month - 1) + months;
+        return new BudgetMonth((monthsSinceYearOne / 12) + 1, (monthsSinceYearOne % 12) + 1);
+    }
 }

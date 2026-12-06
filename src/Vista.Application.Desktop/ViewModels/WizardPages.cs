@@ -32,9 +32,9 @@ internal static class WizardPages
             WizardStep.Housing =>
                 Page(step, "Do you rent or own?", "The rent starts at a typical US figure; change it to yours.") with { IsHousing = true },
             WizardStep.FixedExpenses =>
-                Page(step, "Fixed expenses", "Bills that cost about the same each time they come due. Each starts at a typical US figure; change it, set it to 0, or remove it, and add any that are missing.") with { IsFixedExpenses = true },
+                Page(step, "Fixed expenses", "Bills that cost about the same each time they come due. Each starts at a typical US figure; change it, set it to 0, or remove it, and add any that are missing. For a bill paid quarterly, twice a year or yearly, choose a month it is due to see the months it lands in.") with { IsFixedExpenses = true },
             WizardStep.VariableExpenses =>
-                Page(step, "Variable expenses", "Spending that changes from month to month. Each starts at a typical US figure; change it to what you usually spend.") with { IsVariableExpenses = true },
+                Page(step, "Variable expenses", "Spending that changes from month to month. Each starts at a typical US figure; change it to what you usually spend. A yearly cost such as gifts can have a month it is due.") with { IsVariableExpenses = true },
             WizardStep.Review =>
                 Page(step, "Review your budget", "Every amount is shown as a month's and a year's worth. Choose Back to change anything, or Finish to save the plan as a file you keep wherever you like.") with { IsReview = true },
             _ =>

@@ -52,12 +52,16 @@
   <UserControl.Resources>
     <!-- One expense: the fixed and the variable expense steps share it. -->
     <DataTemplate x:Key="ExpenseRow" x:DataType="vm:ExpenseRowViewModel">
-      <Grid ColumnDefinitions="*,150,180,Auto" ColumnSpacing="8" Margin="0,3">
+      <Grid ColumnDefinitions="*,130,160,140,Auto" ColumnSpacing="8" Margin="0,3">
         <TextBox Text="{Binding Name}" PlaceholderText="Expense" AutomationProperties.Name="Expense" />
         <NumericUpDown Grid.Column="1" Value="{Binding Amount}" FormatString="N2" AutomationProperties.Name="Amount" />
         <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:Choices.Frequencies}"
                   SelectedItem="{Binding Frequency}" AutomationProperties.Name="How often" />
-        <Button Grid.Column="3" Classes="remove" ToolTip.Tip="Remove" AutomationProperties.Name="Remove"
+        <!-- Only a quarterly, twice-a-year or yearly bill comes due in particular months. -->
+        <ComboBox Grid.Column="3" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:Choices.DueMonths}"
+                  SelectedItem="{Binding DueMonth}" IsVisible="{Binding TakesDueMonth}"
+                  AutomationProperties.Name="Due in" />
+        <Button Grid.Column="4" Classes="remove" ToolTip.Tip="Remove" AutomationProperties.Name="Remove"
                 Command="{Binding $parent[ItemsControl].((vm:ExpenseListViewModel)DataContext).RemoveExpenseCommand}"
                 CommandParameter="{Binding}">
           <TextBlock Text="&#xE711;" />
@@ -250,10 +254,11 @@
         <Panel IsVisible="{Binding Page.IsFixedExpenses}">
           <Border Classes="card" DataContext="{Binding FixedExpenses}">
             <StackPanel x:DataType="vm:ExpenseListViewModel">
-              <Grid ColumnDefinitions="*,150,180,Auto" ColumnSpacing="8">
+              <Grid ColumnDefinitions="*,130,160,140,Auto" ColumnSpacing="8">
                 <TextBlock Classes="columnHead" Text="Expense" />
                 <TextBlock Grid.Column="1" Classes="columnHead" Text="Amount" />
                 <TextBlock Grid.Column="2" Classes="columnHead" Text="How often" />
+                <TextBlock Grid.Column="3" Classes="columnHead" Text="Due in" />
               </Grid>
               <ItemsControl ItemsSource="{Binding Expenses.Items}" ItemTemplate="{StaticResource ExpenseRow}"
                             AutomationProperties.Name="Fixed expenses" />
@@ -266,10 +271,11 @@
         <Panel IsVisible="{Binding Page.IsVariableExpenses}">
           <Border Classes="card" DataContext="{Binding VariableExpenses}">
             <StackPanel x:DataType="vm:ExpenseListViewModel">
-              <Grid ColumnDefinitions="*,150,180,Auto" ColumnSpacing="8">
+              <Grid ColumnDefinitions="*,130,160,140,Auto" ColumnSpacing="8">
                 <TextBlock Classes="columnHead" Text="Expense" />
                 <TextBlock Grid.Column="1" Classes="columnHead" Text="Amount" />
                 <TextBlock Grid.Column="2" Classes="columnHead" Text="How often" />
+                <TextBlock Grid.Column="3" Classes="columnHead" Text="Due in" />
               </Grid>
               <ItemsControl ItemsSource="{Binding Expenses.Items}" ItemTemplate="{StaticResource ExpenseRow}"
                             AutomationProperties.Name="Variable expenses" />

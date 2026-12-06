@@ -1,5 +1,6 @@
 namespace Vista.Adapter.Plans.Entities;
 
+using System.Text.Json.Serialization;
 using Vista.Adapter.Plans.Contracts;
 
 /// <summary>
@@ -21,4 +22,12 @@ internal sealed record LineEntry
     /// Gets how often the payment comes due.
     /// </summary>
     required public PaymentFrequency Frequency { get; init; }
+
+    /// <summary>
+    /// Gets a month the payment comes due, from 1 for January to 12 for December. Not required, and left out of the
+    /// file when there is none: format 1 gained it after its first files were written, and a line without one is
+    /// spread evenly over the year.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? DueMonth { get; init; }
 }

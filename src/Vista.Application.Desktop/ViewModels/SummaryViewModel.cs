@@ -57,6 +57,9 @@ internal sealed class SummaryViewModel
             $"Take-home pay {Format(summary.TakeHomePay.Monthly)} · Expenses {Format(summary.ExpenseTotal.Monthly)} · {(isShort ? "Short" : "Left over")} {Format(summary.Difference.Monthly)} a month");
         this.HousingShare = HousingShareText(summary.HousingShareOfGrossPay);
         this.IsShort = isShort;
+        this.MonthRows = [.. summary.Months.Select(month => MonthRowFor(month, month == summary.TightestMonth))];
+        this.TightestMonth = TightestMonthText(summary.TightestMonth);
+        this.IsMonthByMonthShown = summary.HasDueMonths;
     }
 
     #endregion Constructors
@@ -97,6 +100,22 @@ internal sealed class SummaryViewModel
     /// Gets a value indicating whether expenses are more than take-home pay.
     /// </summary>
     public bool IsShort { get; }
+
+    /// <summary>
+    /// Gets the budget's first twelve months, each with its bills in the months they come due.
+    /// </summary>
+    public IReadOnlyList<MonthRow> MonthRows { get; }
+
+    /// <summary>
+    /// Gets the month with the least left over, in a sentence.
+    /// </summary>
+    public string TightestMonth { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the month-by-month view shows: only when a bill has a due month, since the
+    /// months are otherwise all alike.
+    /// </summary>
+    public bool IsMonthByMonthShown { get; }
 
     #endregion Properties
 
@@ -165,6 +184,47 @@ internal sealed class SummaryViewModel
             Yearly = new Money(-line.Amount.Yearly.Dollars),
         };
         return Row(line.Name.Value, taken, line.Share, false);
+    }
+
+    /// <summary>
+    /// Formats a month as its name and year.
+    /// </summary>
+    /// <param name="month">The month.</param>
+    /// <returns>The text, such as March 2027.</returns>
+    private static string MonthName(BudgetMonth month)
+    {
+        return new DateOnly(month.Year, month.Month, 1).ToString("MMMM yyyy", Dollars);
+    }
+
+    /// <summary>
+    /// Gets a row for one month of the month-by-month view.
+    /// </summary>
+    /// <param name="month">The month's summary.</param>
+    /// <param name="isTightest">Whether it is the month with the least left over.</param>
+    /// <returns>The row.</returns>
+    private static MonthRow MonthRowFor(MonthSummary month, bool isTightest)
+    {
+        return new MonthRow
+        {
+            Month = MonthName(month.Month),
+            TakeHomePay = Format(month.TakeHomePay),
+            Expenses = Format(month.Expenses),
+            Difference = Format(month.Difference),
+            IsTightest = isTightest,
+        };
+    }
+
+    /// <summary>
+    /// Gets the sentence that names the month with the least left over.
+    /// </summary>
+    /// <param name="month">The month.</param>
+    /// <returns>The sentence.</returns>
+    private static string TightestMonthText(MonthSummary month)
+    {
+        Money difference = month.Difference;
+        return difference.Dollars < 0m
+            ? string.Create(Dollars, $"{MonthName(month.Month)} is the tightest month: short {Format(new Money(-difference.Dollars))}.")
+            : string.Create(Dollars, $"{MonthName(month.Month)} is the tightest month, with {Format(difference)} left over.");
     }
 
     /// <summary>
