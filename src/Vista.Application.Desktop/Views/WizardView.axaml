@@ -164,22 +164,26 @@
             <Border Classes="card">
               <StackPanel x:DataType="vm:IncomeStepViewModel">
                 <TextBlock Classes="section" Text="Deductions from gross pay" />
-                <Grid ColumnDefinitions="*,150,180,Auto" ColumnSpacing="8">
+                <Grid ColumnDefinitions="*,130,150,160,Auto" ColumnSpacing="8">
                   <TextBlock Classes="columnHead" Text="Deduction" />
                   <TextBlock Grid.Column="1" Classes="columnHead" Text="Rate (%)" />
-                  <TextBlock Grid.Column="2" Classes="columnHead" Text="Kind" />
+                  <TextBlock Grid.Column="2" Classes="columnHead" Text="Taken from" />
+                  <TextBlock Grid.Column="3" Classes="columnHead" Text="Kind" />
                 </Grid>
                 <ItemsControl ItemsSource="{Binding Deductions.Items}" AutomationProperties.Name="Deductions">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:DeductionRowViewModel">
-                      <Grid ColumnDefinitions="*,150,180,Auto" ColumnSpacing="8" Margin="0,3">
+                      <Grid ColumnDefinitions="*,130,150,160,Auto" ColumnSpacing="8" Margin="0,3">
                         <TextBox Text="{Binding Name}" PlaceholderText="Deduction" AutomationProperties.Name="Deduction" />
                         <NumericUpDown Grid.Column="1" Value="{Binding Rate}" FormatString="0.##" Maximum="100"
                                        AutomationProperties.Name="Rate in percent" />
                         <ComboBox Grid.Column="2" HorizontalAlignment="Stretch"
+                                  ItemsSource="{Binding $parent[ItemsControl].((vm:IncomeStepViewModel)DataContext).PayFrom}"
+                                  SelectedItem="{Binding TakenFrom}" AutomationProperties.Name="Taken from" />
+                        <ComboBox Grid.Column="3" HorizontalAlignment="Stretch"
                                   ItemsSource="{x:Static vm:Choices.DeductionKinds}" SelectedItem="{Binding Kind}"
                                   AutomationProperties.Name="Kind" />
-                        <Button Grid.Column="3" Classes="remove" ToolTip.Tip="Remove" AutomationProperties.Name="Remove"
+                        <Button Grid.Column="4" Classes="remove" ToolTip.Tip="Remove" AutomationProperties.Name="Remove"
                                 Command="{Binding $parent[ItemsControl].((vm:IncomeStepViewModel)DataContext).RemoveDeductionCommand}"
                                 CommandParameter="{Binding}">
                           <TextBlock Text="&#xE711;" />
@@ -189,7 +193,7 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <Button Classes="add" Content="Add a deduction" Command="{Binding AddDeductionCommand}" />
-                <TextBlock Text="Income tax is one effective rate for federal, state and local tax together. Vista will work out taxes in a later phase."
+                <TextBlock Text="Income tax is one effective rate for federal, state and local tax together. Vista will work out taxes in a later phase. A deduction such as one person's 401(k) can be taken from that person's pay alone."
                            TextWrapping="Wrap" Opacity="0.7" Margin="0,10,0,0" />
               </StackPanel>
             </Border>

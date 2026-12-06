@@ -74,6 +74,10 @@ public sealed class PlanFilesTests
             opening.Plan.Budget.Income.Deductions[0],
             "The deduction should read back as saved.");
         Assert.AreEqual(
+            plan.Budget.Income.Deductions[1],
+            opening.Plan.Budget.Income.Deductions[1],
+            "A deduction from one earner's pay should read back as saved.");
+        Assert.AreEqual(
             plan.Budget.Income.FixedDeductions[0],
             opening.Plan.Budget.Income.FixedDeductions[0],
             "The set-amount deduction should read back as saved.");
@@ -300,6 +304,13 @@ public sealed class PlanFilesTests
                             Name = new LineName("Income tax"),
                             Kind = DeductionKind.Tax,
                             Rate = new Percentage(10m),
+                        },
+                        new Deduction
+                        {
+                            Name = new LineName("401(k)"),
+                            Kind = DeductionKind.Savings,
+                            Rate = new Percentage(6m),
+                            Earner = new PersonName("Alex"),
                         },
                     ],
                     FixedDeductions =

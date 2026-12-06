@@ -151,6 +151,7 @@ internal static class PlanFileMapper
             Name = deduction.Name.Value,
             Kind = deduction.Kind,
             Rate = deduction.Rate.Percent,
+            Earner = deduction.Earner is PersonName earner ? earner.Value : null,
         };
     }
 
@@ -231,6 +232,7 @@ internal static class PlanFileMapper
             Name = new LineName(entry.Name),
             Kind = Known(entry.Kind),
             Rate = new Percentage(entry.Rate),
+            Earner = entry.Earner is string earner ? new PersonName(earner) : null,
         };
     }
 

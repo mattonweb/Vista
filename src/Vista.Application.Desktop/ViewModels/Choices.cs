@@ -90,4 +90,14 @@ internal static class Choices
     {
         return DueMonths.First(choice => choice.Value == month);
     }
+
+    /// <summary>
+    /// Gets the entry for the paychecks a deduction is taken from.
+    /// </summary>
+    /// <param name="earner">The earner whose paychecks they are; <see langword="null"/> for every paycheck.</param>
+    /// <returns>The entry.</returns>
+    public static Choice<PersonName?> PayFrom(PersonName? earner)
+    {
+        return new Choice<PersonName?>(earner, earner is PersonName name ? name.Value : "All pay");
+    }
 }

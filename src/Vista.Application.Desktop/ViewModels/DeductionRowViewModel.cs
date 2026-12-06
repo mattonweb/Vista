@@ -37,6 +37,7 @@ internal sealed partial class DeductionRowViewModel : ObservableObject
         this.Name = deduction.Name.Value;
         this.Kind = Choices.For(deduction.Kind);
         this.Rate = deduction.Rate.Percent;
+        this.Earner = deduction.Earner;
     }
 
     #endregion Constructors
@@ -62,6 +63,29 @@ internal sealed partial class DeductionRowViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Problem))]
     public partial decimal? Rate { get; set; }
+
+    /// <summary>
+    /// Gets or sets the earner whose paychecks the deduction is taken from; <see langword="null"/> for every paycheck.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TakenFrom))]
+    public partial PersonName? Earner { get; set; }
+
+    /// <summary>
+    /// Gets or sets the entry for the paychecks the deduction is taken from. Setting it to <see langword="null"/>
+    /// changes nothing: a drop-down list clears its entry so when its list of earners is replaced.
+    /// </summary>
+    public Choice<PersonName?>? TakenFrom
+    {
+        get => Choices.PayFrom(this.Earner);
+        set
+        {
+            if (value is not null)
+            {
+                this.Earner = value.Value;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets what keeps the deduction from being part of the budget, or an empty string when nothing does.
@@ -102,7 +126,16 @@ internal sealed partial class DeductionRowViewModel : ObservableObject
             Name = new LineName(this.Name.Trim()),
             Kind = this.Kind.Value,
             Rate = new Percentage(rate.Value),
+            Earner = this.Earner,
         };
+    }
+
+    /// <summary>
+    /// Shows the paychecks the deduction is taken from again, after the list of earners it is chosen from changes.
+    /// </summary>
+    public void ShowTakenFrom()
+    {
+        this.OnPropertyChanged(nameof(this.TakenFrom));
     }
 
     #endregion Public Methods

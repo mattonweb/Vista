@@ -29,7 +29,7 @@ internal sealed class BudgetCalculator : IBudgetCalculator
         ArgumentNullException.ThrowIfNull(budget);
         Income income = budget.Income;
         decimal grossPay = income.Paychecks.Sum(paycheck => Yearly(paycheck.GrossPay, paycheck.Frequency));
-        decimal deducted = income.Deductions.Sum(deduction => Share(grossPay, deduction.Rate))
+        decimal deducted = income.Deductions.Sum(deduction => Taken(deduction, income))
             + income.FixedDeductions.Sum(deduction => Yearly(deduction.Amount, deduction.Frequency));
         decimal takeHomePay = grossPay - deducted;
         BudgetLine housing = budget.Housing.Payment;
@@ -50,7 +50,7 @@ internal sealed class BudgetCalculator : IBudgetCalculator
             GrossPay = Amount(grossPay),
             Deductions =
             [
-                .. income.Deductions.Select(deduction => Line(deduction, grossPay)),
+                .. income.Deductions.Select(deduction => Line(deduction, income, grossPay)),
                 .. income.FixedDeductions.Select(deduction => Line(deduction, grossPay)),
             ],
             TakeHomePay = Amount(takeHomePay),
@@ -187,6 +187,21 @@ internal sealed class BudgetCalculator : IBudgetCalculator
     }
 
     /// <summary>
+    /// Gets a year's worth of a deduction: its rate of the gross pay of the paychecks it is taken from.
+    /// </summary>
+    /// <param name="deduction">The deduction.</param>
+    /// <param name="income">The paychecks.</param>
+    /// <returns>The year's worth, in dollars, unrounded.</returns>
+    private static decimal Taken(Deduction deduction, Income income)
+    {
+        PersonName? earner = deduction.Earner;
+        decimal grossPay = income.Paychecks
+            .Where(paycheck => earner is null || paycheck.Earner == earner)
+            .Sum(paycheck => Yearly(paycheck.GrossPay, paycheck.Frequency));
+        return Share(grossPay, deduction.Rate);
+    }
+
+    /// <summary>
     /// Gets one amount as a share of another, to a tenth of a percent.
     /// </summary>
     /// <param name="part">The amount compared.</param>
@@ -256,11 +271,12 @@ internal sealed class BudgetCalculator : IBudgetCalculator
     /// Gets a deduction as a summary line.
     /// </summary>
     /// <param name="deduction">The deduction.</param>
-    /// <param name="grossPay">The year's gross pay it is a share of, in dollars.</param>
+    /// <param name="income">The paychecks it is taken from.</param>
+    /// <param name="grossPay">The year's gross pay of every paycheck, which its share is of, in dollars.</param>
     /// <returns>The summary line.</returns>
-    private static SummaryLine Line(Deduction deduction, decimal grossPay)
+    private static SummaryLine Line(Deduction deduction, Income income, decimal grossPay)
     {
-        return Line(deduction.Name, Share(grossPay, deduction.Rate), grossPay);
+        return Line(deduction.Name, Taken(deduction, income), grossPay);
     }
 
     /// <summary>

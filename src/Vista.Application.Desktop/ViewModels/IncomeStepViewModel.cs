@@ -1,16 +1,19 @@
 namespace Vista.Application.Desktop.ViewModels;
 
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Vista.Adapter.Plans.Contracts;
+using Vista.Application.Desktop.DTOs;
 
 /// <summary>
 /// The wizard's income step: the household's W-2 paychecks, the deductions that are a share of their gross pay, and
 /// the deductions of a set dollar amount.
 /// </summary>
-internal sealed partial class IncomeStepViewModel
+internal sealed partial class IncomeStepViewModel : ObservableObject
 {
     #region Constructors
 
@@ -22,6 +25,8 @@ internal sealed partial class IncomeStepViewModel
         this.Paychecks = new TrackedRows<PaycheckRowViewModel>();
         this.Deductions = new TrackedRows<DeductionRowViewModel>();
         this.FixedDeductions = new TrackedRows<FixedDeductionRowViewModel>();
+        this.PayFrom = [Choices.PayFrom(null)];
+        this.Paychecks.Changed += this.OnPaychecksChanged;
     }
 
     #endregion Constructors
@@ -44,11 +49,18 @@ internal sealed partial class IncomeStepViewModel
     public TrackedRows<FixedDeductionRowViewModel> FixedDeductions { get; }
 
     /// <summary>
+    /// Gets the paychecks a deduction can be taken from: every paycheck, or one earner's.
+    /// </summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<Choice<PersonName?>> PayFrom { get; private set; }
+
+    /// <summary>
     /// Gets what keeps the step from being finished, or an empty string when nothing does.
     /// </summary>
     public string Problem =>
         this.Paychecks.Items.Select(row => row.Problem)
             .Concat(this.Deductions.Items.Select(row => row.Problem))
+            .Concat(this.Deductions.Items.Select(this.TakenFromProblem))
             .Concat(this.FixedDeductions.Items.Select(row => row.Problem))
             .FirstOrDefault(problem => problem.Length > 0) ?? string.Empty;
 
@@ -105,6 +117,47 @@ internal sealed partial class IncomeStepViewModel
     #endregion Public Methods
 
     #region Private Methods
+
+    /// <summary>
+    /// Gets what is wrong with the paychecks a deduction is taken from: an earner no paycheck names.
+    /// </summary>
+    /// <param name="row">The deduction.</param>
+    /// <returns>The problem; empty when there is none.</returns>
+    private string TakenFromProblem(DeductionRowViewModel row)
+    {
+        Choice<PersonName?>? takenFrom = row.TakenFrom;
+        return takenFrom is null || this.PayFrom.Contains(takenFrom)
+            ? string.Empty
+            : $"Choose whose pay {row.Name.Trim()} is taken from.";
+    }
+
+    /// <summary>
+    /// Lists the earners again when the paychecks change, and shows each deduction's choice against the new list.
+    /// </summary>
+    /// <param name="sender">The paychecks.</param>
+    /// <param name="e">Nothing.</param>
+    private void OnPaychecksChanged(object? sender, EventArgs e)
+    {
+        ImmutableArray<Choice<PersonName?>> payFrom =
+        [
+            Choices.PayFrom(null),
+            .. this.Paychecks.Items
+                .Select(row => row.Earner.Trim())
+                .Where(earner => earner.Length > 0)
+                .Distinct(StringComparer.Ordinal)
+                .Select(earner => Choices.PayFrom(new PersonName(earner))),
+        ];
+        if (payFrom.SequenceEqual(this.PayFrom))
+        {
+            return;
+        }
+
+        this.PayFrom = payFrom;
+        foreach (DeductionRowViewModel row in this.Deductions.Items)
+        {
+            row.ShowTakenFrom();
+        }
+    }
 
     /// <summary>
     /// Adds a row for another paycheck.
