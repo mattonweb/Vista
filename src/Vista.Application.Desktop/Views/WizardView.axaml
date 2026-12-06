@@ -1,0 +1,252 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Vista.Application.Desktop.ViewModels"
+             xmlns:views="using:Vista.Application.Desktop.Views"
+             x:Class="Vista.Application.Desktop.Views.WizardView"
+             x:DataType="vm:WizardViewModel"
+             Background="{DynamicResource VistaSurfaceBackground}">
+  <!--
+    The onboarding wizard: one step's form at a time under its title, and a footer with the budget's bottom line so
+    far, or what keeps the step from being finished, beside Cancel, Back and Next (Finish on the last step).
+
+    Each step's form sits in three layers: the outer panel's visibility binds to the wizard, the border takes the step's
+    view model as its data context, and the inner panel's bindings are typed to that view model.
+  -->
+  <UserControl.Styles>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource VistaCardBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VistaCardBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="16,12" />
+    </Style>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style Selector="TextBlock.columnHead">
+      <Setter Property="Opacity" Value="0.6" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="Button.remove">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="8,6" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.remove TextBlock">
+      <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+      <Setter Property="FontSize" Value="10" />
+    </Style>
+    <Style Selector="Button.add">
+      <Setter Property="Margin" Value="0,8,0,0" />
+    </Style>
+    <Style Selector="NumericUpDown">
+      <Setter Property="ShowButtonSpinner" Value="False" />
+      <Setter Property="AllowSpin" Value="False" />
+      <Setter Property="Minimum" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Right" />
+    </Style>
+  </UserControl.Styles>
+  <UserControl.Resources>
+    <!-- One expense: the fixed and the variable expense steps share it. -->
+    <DataTemplate x:Key="ExpenseRow" x:DataType="vm:ExpenseRowViewModel">
+      <Grid ColumnDefinitions="*,150,180,Auto" ColumnSpacing="8" Margin="0,3">
+        <TextBox Text="{Binding Name}" PlaceholderText="Expense" AutomationProperties.Name="Expense" />
+        <NumericUpDown Grid.Column="1" Value="{Binding Amount}" FormatString="N2" AutomationProperties.Name="Amount" />
+        <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:Choices.Frequencies}"
+                  SelectedItem="{Binding Frequency}" AutomationProperties.Name="How often" />
+        <Button Grid.Column="3" Classes="remove" ToolTip.Tip="Remove" AutomationProperties.Name="Remove"
+                Command="{Binding $parent[ItemsControl].((vm:ExpenseListViewModel)DataContext).RemoveExpenseCommand}"
+                CommandParameter="{Binding}">
+          <TextBlock Text="&#xE711;" />
+        </Button>
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource VistaCardBackground}"
+            BorderBrush="{DynamicResource VistaCardBorder}" BorderThickness="0,1,0,0" Padding="24,12">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+          <Button Content="Cancel" Command="{Binding CancelCommand}" />
+          <Button Content="Back" Command="{Binding BackCommand}" />
+          <Button Classes="accent" Content="Next" Command="{Binding NextCommand}" IsVisible="{Binding !Page.IsReview}" />
+          <Button Classes="accent" Content="Finish" Command="{Binding FinishCommand}" IsVisible="{Binding Page.IsReview}"
+                  ToolTip.Tip="Save the plan" />
+        </StackPanel>
+        <Panel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" Foreground="#C42B1C"
+                     IsVisible="{Binding Problem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <TextBlock Text="{Binding Summary.Headline, FallbackValue=''}" TextWrapping="Wrap" Opacity="0.8"
+                     IsVisible="{Binding Problem, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+        </Panel>
+      </DockPanel>
+    </Border>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <StackPanel MaxWidth="760" Margin="24,28,24,32" Spacing="16">
+        <StackPanel Spacing="4">
+          <TextBlock Text="{Binding Page.Position}" Opacity="0.6" />
+          <TextBlock Text="{Binding Page.Title}" FontSize="24" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding Page.Introduction}" TextWrapping="Wrap" Opacity="0.8" />
+        </StackPanel>
+
+        <!-- Who the plan is for. -->
+        <Panel IsVisible="{Binding Page.IsHousehold}">
+          <Border Classes="card" DataContext="{Binding Household}">
+            <StackPanel x:DataType="vm:HouseholdStepViewModel">
+              <Grid ColumnDefinitions="*,170,180,Auto" ColumnSpacing="8">
+                <TextBlock Classes="columnHead" Text="Name" />
+                <TextBlock Grid.Column="1" Classes="columnHead" Text="Date of birth" />
+                <TextBlock Grid.Column="2" Classes="columnHead" Text="Who" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding People.Items}" AutomationProperties.Name="Household">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PersonRowViewModel">
+                    <Grid ColumnDefinitions="*,170,180,Auto" ColumnSpacing="8" Margin="0,3">
+                      <TextBox Text="{Binding Name}" PlaceholderText="Name" AutomationProperties.Name="Name" />
+                      <CalendarDatePicker Grid.Column="1" HorizontalAlignment="Stretch"
+                                          SelectedDate="{Binding BirthDate}" AutomationProperties.Name="Date of birth" />
+                      <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:Choices.Roles}"
+                                SelectedItem="{Binding Role}" AutomationProperties.Name="Who" />
+                      <Button Grid.Column="3" Classes="remove" ToolTip.Tip="Remove" AutomationProperties.Name="Remove"
+                              Command="{Binding $parent[ItemsControl].((vm:HouseholdStepViewModel)DataContext).RemovePersonCommand}"
+                              CommandParameter="{Binding}">
+                        <TextBlock Text="&#xE711;" />
+                      </Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Classes="add" Content="Add a person" Command="{Binding AddPersonCommand}" />
+            </StackPanel>
+          </Border>
+        </Panel>
+
+        <!-- The paychecks and their deductions. -->
+        <Panel IsVisible="{Binding Page.IsIncome}">
+          <StackPanel DataContext="{Binding Income}" Spacing="16">
+            <Border Classes="card">
+              <StackPanel x:DataType="vm:IncomeStepViewModel">
+                <TextBlock Classes="section" Text="W-2 paychecks" />
+                <Grid ColumnDefinitions="*,150,180,Auto" ColumnSpacing="8">
+                  <TextBlock Classes="columnHead" Text="Earner" />
+                  <TextBlock Grid.Column="1" Classes="columnHead" Text="Gross pay" />
+                  <TextBlock Grid.Column="2" Classes="columnHead" Text="Paid" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Paychecks.Items}" AutomationProperties.Name="Paychecks">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PaycheckRowViewModel">
+                      <Grid ColumnDefinitions="*,150,180,Auto" ColumnSpacing="8" Margin="0,3">
+                        <TextBox Text="{Binding Earner}" PlaceholderText="Earner" AutomationProperties.Name="Earner" />
+                        <NumericUpDown Grid.Column="1" Value="{Binding GrossPay}" FormatString="N2"
+                                       AutomationProperties.Name="Gross pay" />
+                        <ComboBox Grid.Column="2" HorizontalAlignment="Stretch"
+                                  ItemsSource="{x:Static vm:Choices.Frequencies}" SelectedItem="{Binding Frequency}"
+                                  AutomationProperties.Name="Paid" />
+                        <Button Grid.Column="3" Classes="remove" ToolTip.Tip="Remove" AutomationProperties.Name="Remove"
+                                Command="{Binding $parent[ItemsControl].((vm:IncomeStepViewModel)DataContext).RemovePaycheckCommand}"
+                                CommandParameter="{Binding}">
+                          <TextBlock Text="&#xE711;" />
+                        </Button>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Classes="add" Content="Add a paycheck" Command="{Binding AddPaycheckCommand}" />
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <StackPanel x:DataType="vm:IncomeStepViewModel">
+                <TextBlock Classes="section" Text="Deductions from gross pay" />
+                <Grid ColumnDefinitions="*,150,180,Auto" ColumnSpacing="8">
+                  <TextBlock Classes="columnHead" Text="Deduction" />
+                  <TextBlock Grid.Column="1" Classes="columnHead" Text="Rate (%)" />
+                  <TextBlock Grid.Column="2" Classes="columnHead" Text="Kind" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Deductions.Items}" AutomationProperties.Name="Deductions">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DeductionRowViewModel">
+                      <Grid ColumnDefinitions="*,150,180,Auto" ColumnSpacing="8" Margin="0,3">
+                        <TextBox Text="{Binding Name}" PlaceholderText="Deduction" AutomationProperties.Name="Deduction" />
+                        <NumericUpDown Grid.Column="1" Value="{Binding Rate}" FormatString="0.##" Maximum="100"
+                                       AutomationProperties.Name="Rate in percent" />
+                        <ComboBox Grid.Column="2" HorizontalAlignment="Stretch"
+                                  ItemsSource="{x:Static vm:Choices.DeductionKinds}" SelectedItem="{Binding Kind}"
+                                  AutomationProperties.Name="Kind" />
+                        <Button Grid.Column="3" Classes="remove" ToolTip.Tip="Remove" AutomationProperties.Name="Remove"
+                                Command="{Binding $parent[ItemsControl].((vm:IncomeStepViewModel)DataContext).RemoveDeductionCommand}"
+                                CommandParameter="{Binding}">
+                          <TextBlock Text="&#xE711;" />
+                        </Button>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Classes="add" Content="Add a deduction" Command="{Binding AddDeductionCommand}" />
+                <TextBlock Text="Income tax is one effective rate for federal, state and local tax together. Vista will work out taxes in a later phase."
+                           TextWrapping="Wrap" Opacity="0.7" Margin="0,10,0,0" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Panel>
+
+        <!-- Rent or own. -->
+        <Panel IsVisible="{Binding Page.IsHousing}">
+          <Border Classes="card" DataContext="{Binding Housing}">
+            <StackPanel x:DataType="vm:HousingStepViewModel" Spacing="8">
+              <StackPanel Orientation="Horizontal" Spacing="24">
+                <RadioButton GroupName="Housing" Content="Rent" IsChecked="{Binding IsRenting}" />
+                <RadioButton GroupName="Housing" Content="Own" IsChecked="{Binding IsOwning}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding IsRenting}" Margin="0,8,0,0">
+                <TextBlock Text="Monthly rent" VerticalAlignment="Center" />
+                <NumericUpDown Width="150" Value="{Binding Rent}" FormatString="N2" AutomationProperties.Name="Monthly rent" />
+              </StackPanel>
+              <TextBlock IsVisible="{Binding IsOwnerNoticeShown}" TextWrapping="Wrap" Opacity="0.8"
+                         Text="Vista plans for renters in this first phase. Planning for a home you own, with its mortgage, property tax and insurance, arrives in a later phase." />
+            </StackPanel>
+          </Border>
+        </Panel>
+
+        <!-- The fixed expenses. -->
+        <Panel IsVisible="{Binding Page.IsFixedExpenses}">
+          <Border Classes="card" DataContext="{Binding FixedExpenses}">
+            <StackPanel x:DataType="vm:ExpenseListViewModel">
+              <Grid ColumnDefinitions="*,150,180,Auto" ColumnSpacing="8">
+                <TextBlock Classes="columnHead" Text="Expense" />
+                <TextBlock Grid.Column="1" Classes="columnHead" Text="Amount" />
+                <TextBlock Grid.Column="2" Classes="columnHead" Text="How often" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Expenses.Items}" ItemTemplate="{StaticResource ExpenseRow}"
+                            AutomationProperties.Name="Fixed expenses" />
+              <Button Classes="add" Content="Add an expense" Command="{Binding AddExpenseCommand}" />
+            </StackPanel>
+          </Border>
+        </Panel>
+
+        <!-- The variable expenses. -->
+        <Panel IsVisible="{Binding Page.IsVariableExpenses}">
+          <Border Classes="card" DataContext="{Binding VariableExpenses}">
+            <StackPanel x:DataType="vm:ExpenseListViewModel">
+              <Grid ColumnDefinitions="*,150,180,Auto" ColumnSpacing="8">
+                <TextBlock Classes="columnHead" Text="Expense" />
+                <TextBlock Grid.Column="1" Classes="columnHead" Text="Amount" />
+                <TextBlock Grid.Column="2" Classes="columnHead" Text="How often" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Expenses.Items}" ItemTemplate="{StaticResource ExpenseRow}"
+                            AutomationProperties.Name="Variable expenses" />
+              <Button Classes="add" Content="Add an expense" Command="{Binding AddExpenseCommand}" />
+            </StackPanel>
+          </Border>
+        </Panel>
+
+        <!-- The review. -->
+        <Panel IsVisible="{Binding Page.IsReview}">
+          <views:SummaryView DataContext="{Binding Summary}" />
+        </Panel>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

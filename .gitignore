@@ -5,6 +5,10 @@
 ## Notepad++ / Windows back-up files 
 *.bak
 
+## Vista plan files hold a person's own figures; they never belong in this repository
+*.vista
+*.vista.saving
+
 ## Claude Code local artifacts
 .claude/launch.json
 .claude/settings.local.json

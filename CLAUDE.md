@@ -6,6 +6,10 @@
   run yet. The solution does not exist until the first session creates it; the layout section below says where.
   Matt chose the stack the same day: a C# desktop application on Avalonia, with the same window chrome as Markpad.
   The "Reference repository" section below says how to read Markpad and what to take from it.
+- **2026-12-06 (first coding session): the solution exists.** Phase 1 is built: one monthly budget for a working,
+  renting household, made by an onboarding wizard that starts from typical US figures, and saved as a JSON plan file
+  (Matt's choice; see Stack). Three projects, listed under Layout. The default figures in
+  `Vista.Adapter.Plans/Services/StarterBudgets.cs` were chosen from general knowledge and are due to be checked.
 
 Orientation for Claude Code sessions in this repository. It is **public** and exists for one purpose: Vista
 (Financial Vista), a desktop planning tool for personal finance. It is a side project of Matt's. Build it so that someone
@@ -48,26 +52,49 @@ ones into the files.
 ## Stack
 
 - .NET 10 SDK (10.0.x is installed on this machine) and C# 14, the versions the house C# skill is written for.
-- **User-interface framework: Avalonia** (Matt, 2026-12-06), a desktop application like Markpad. Start from the
-  Avalonia version Markpad pins, re-check it on NuGet when the project is created, and record the exact version
-  here and in `README.md`.
-- **Where the data is stored, and any import or export format, are not chosen.** Matt chooses them. Do not pick a
-  store, and do not write code that depends on one, until he has; then record the choice and its version here and
-  in `README.md`.
+- **User-interface framework: Avalonia 12.2.1** (Matt, 2026-12-06), a desktop application like Markpad. The version
+  Markpad pins, re-checked on NuGet on 2026-12-06 as the latest stable.
+- **Where the data is stored: a plan file** (Matt, 2026-12-06). One plan is one JSON document, extension `.vista`,
+  written with System.Text.Json (part of .NET 10, no package) by `Vista.Adapter.Plans`. The file carries a `format`
+  number, now **1**; Vista refuses a file with a higher number rather than misread it. The person chooses where the
+  file goes in the Save dialog; Vista keeps no copy and no list of recent files. A person's own plan never belongs
+  in this repository, and `.gitignore` ignores `*.vista` as a guard. No import or export format is chosen.
 - **Pin every dependency to one exact version**, and keep a table of them here (package, version, used by), as
   Markpad's `CLAUDE.md` does.
 - Tests: MSTest, written as the `code-csharp-mstest` skill describes.
 
-## Layout (intended; created by the first session)
+| Package | Version | Used by |
+|---|---|---|
+| Microsoft.CodeAnalysis.NetAnalyzers | 10.0.404 | Every project (`Directory.Build.props`) |
+| SonarAnalyzer.CSharp | 10.38.0.16364 | Every project (`Directory.Build.props`) |
+| StyleCop.Analyzers | 1.1.118 | Every project (`Directory.Build.props`); the house pin, see `code-csharp-standards` section 1 |
+| Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent | 12.2.1 | `Vista.Application.Desktop` |
+| CommunityToolkit.Mvvm | 8.4.2 | `Vista.Application.Desktop` |
+| Microsoft.Extensions.DependencyInjection | 10.0.15 | `Vista.Application.Desktop` |
+| Microsoft.Extensions.DependencyInjection.Abstractions | 10.0.15 | `Vista.Adapter.Plans` |
+| TestableIO.System.IO.Abstractions.Wrappers | 23.1.0 | `Vista.Adapter.Plans` |
+| TestableIO.System.IO.Abstractions.TestingHelpers | 23.1.0 | `Vista.Test.Unit` (`MockFileSystem`) |
+| Microsoft.Extensions.TimeProvider.Testing | 10.11.1 | `Vista.Test.Unit` (`FakeTimeProvider`) |
+| MSTest | 4.5.3 | `Vista.Test.Unit` |
+
+All pins match Markpad's as of 2026-12-06. Microsoft.Extensions.DependencyInjection 11.0.0 exists; Vista stays on the
+10.0.x line with the .NET 10 SDK.
+
+## Layout
 
 ```
 Directory.Build.props               settings and analyzers every project shares
 src/
   Vista.slnx                        the one solution file
-  Vista.Application.Desktop/        the Avalonia window and the composition root
-  Vista.Test.Unit/                  its unit tests
+  Vista.Adapter.Plans/              the plan: its model, the starting figures, the budget math, the plan file
+  Vista.Application.Desktop/        the Avalonia window, the wizard and budget views, and the composition root
+  Vista.Test.Unit/                  unit tests for both
   .editorconfig                     house copy, see below
 ```
+
+`Vista.Adapter.Plans` holds everything about a plan because it is one capability with one store: a Library may not
+know the domain, and Adapters may not reference each other. Split it only when a second store or capability earns its
+own project.
 
 Project names follow the `dotnet-solution-architecture` skill: `Vista.<Kind>.<Name>`. Add each later project to this
 section in the same session that creates it.
@@ -136,9 +163,9 @@ added to this list in its own commit before the commit that uses it; never inven
 EMPTY**, and the repository starts with no files over it. A file that needs to exceed the ceiling gets its entry
 here, with its line count and a reason, in the same session that creates it.
 
-**Solution architecture (`dotnet-solution-architecture` section 7): adoption state `conforming`.** The solution does
-not exist yet, so every project is created to the standard: one Application to start, and both test projects
-optional. A capability that earns its own project is a `Vista.Adapter.<Name>` or a `Vista.Library.<Name>`; a
+**Solution architecture (`dotnet-solution-architecture` section 7): adoption state `conforming`.** Every project was
+created to the standard: one Application, one Adapter, and the unit-test project; the integration-test project is
+optional and does not exist yet. A capability that earns its own project is a `Vista.Adapter.<Name>` or a `Vista.Library.<Name>`; a
 workflow across capabilities is a `Vista.Orchestrator.<Name>`; the Application holds presentation and composition,
 never application logic. A change that would break a dependency rule or make an internal type public is declined
 with the reason.

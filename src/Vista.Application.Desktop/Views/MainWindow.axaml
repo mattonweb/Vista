@@ -1,0 +1,174 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
+        xmlns:vm="using:Vista.Application.Desktop.ViewModels"
+        xmlns:views="using:Vista.Application.Desktop.Views"
+        x:Class="Vista.Application.Desktop.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding Title}"
+        Width="1200" Height="850" MinWidth="640" MinHeight="480"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource VistaChromeBackground}"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="40"
+        chrome:WindowDrawnDecorations.TitleBarDecorations="None">
+  <!--
+    The window is full bleed: it draws into the title bar's place, and its top row holds the menu button and the
+    minimize, maximize and close buttons, as Markpad's does. ElementRole tells Windows which parts are the title bar
+    and which are the window's buttons, so dragging, double-clicking, Snap and the Windows 11 snap layouts behave as
+    they do on a standard title bar. Windows passes a click on a caption button to the button, so each one acts in its
+    Click handler.
+  -->
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="VistaChromeBackground" Color="#E8E8E8" />
+          <SolidColorBrush x:Key="VistaChromeForeground" Color="#1A1A1A" />
+          <SolidColorBrush x:Key="VistaChromeInactiveForeground" Color="#8A8A8A" />
+          <SolidColorBrush x:Key="VistaCaptionHoverBackground" Color="#0F000000" />
+          <SolidColorBrush x:Key="VistaCaptionPressedBackground" Color="#0A000000" />
+          <SolidColorBrush x:Key="VistaNoticeBackground" Color="#FFF4CE" />
+          <SolidColorBrush x:Key="VistaSurfaceBackground" Color="#F3F3F3" />
+          <SolidColorBrush x:Key="VistaStartBackground" Color="#FAFAFA" />
+          <SolidColorBrush x:Key="VistaCardBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="VistaCardBorder" Color="#E3E3E3" />
+          <SolidColorBrush x:Key="VistaMenuSeparator" Color="#E5E5E5" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="VistaChromeBackground" Color="#202020" />
+          <SolidColorBrush x:Key="VistaChromeForeground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="VistaChromeInactiveForeground" Color="#7A7A7A" />
+          <SolidColorBrush x:Key="VistaCaptionHoverBackground" Color="#0FFFFFFF" />
+          <SolidColorBrush x:Key="VistaCaptionPressedBackground" Color="#0AFFFFFF" />
+          <SolidColorBrush x:Key="VistaNoticeBackground" Color="#433519" />
+          <SolidColorBrush x:Key="VistaSurfaceBackground" Color="#2C2C2C" />
+          <SolidColorBrush x:Key="VistaStartBackground" Color="#1C1C1C" />
+          <SolidColorBrush x:Key="VistaCardBackground" Color="#262626" />
+          <SolidColorBrush x:Key="VistaCardBorder" Color="#333333" />
+          <SolidColorBrush x:Key="VistaMenuSeparator" Color="#3A3A3A" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <SolidColorBrush x:Key="VistaCloseHoverBackground" Color="#C42B1C" />
+      <SolidColorBrush x:Key="VistaClosePressedBackground" Color="#E6C42B1C" />
+    </ResourceDictionary>
+  </Window.Resources>
+  <Window.Styles>
+    <Style Selector="Grid#TitleBar TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource VistaChromeForeground}" />
+    </Style>
+    <Style Selector="Grid#TitleBar.inactive TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource VistaChromeInactiveForeground}" />
+    </Style>
+    <Style Selector="Button.caption">
+      <Setter Property="Width" Value="46" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="IsTabStop" Value="False" />
+    </Style>
+    <!-- Segoe Fluent Icons is Windows 11's caption glyph font; Segoe MDL2 Assets is Windows 10's. -->
+    <Style Selector="Button.caption TextBlock">
+      <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+      <Setter Property="FontSize" Value="10" />
+    </Style>
+    <Style Selector="Button.caption /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.caption:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource VistaCaptionHoverBackground}" />
+    </Style>
+    <Style Selector="Button.caption:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource VistaCaptionPressedBackground}" />
+    </Style>
+    <Style Selector="Button.caption:pressed">
+      <Setter Property="RenderTransform" Value="none" />
+    </Style>
+    <Style Selector="Button.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource VistaCloseHoverBackground}" />
+    </Style>
+    <Style Selector="Button.close:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource VistaClosePressedBackground}" />
+    </Style>
+    <Style Selector="Grid#TitleBar Button.close:pointerover TextBlock">
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.toolbar">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="Foreground" Value="{DynamicResource VistaChromeForeground}" />
+    </Style>
+    <Style Selector="Grid#TitleBar.inactive Button.toolbar">
+      <Setter Property="Foreground" Value="{DynamicResource VistaChromeInactiveForeground}" />
+    </Style>
+    <!-- Menu dividers as Windows 11 draws them: one light hairline across the menu, not Fluent's darker inset rule. -->
+    <Style Selector="MenuFlyoutPresenter Separator">
+      <Setter Property="Height" Value="1" />
+      <Setter Property="Margin" Value="0,4" />
+      <Setter Property="Background" Value="{DynamicResource VistaMenuSeparator}" />
+    </Style>
+  </Window.Styles>
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+N" Command="{Binding CreatePlanCommand}" />
+    <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenPlanCommand}" />
+  </Window.KeyBindings>
+  <DockPanel>
+    <Grid x:Name="TitleBar" DockPanel.Dock="Top" Height="40" ColumnDefinitions="Auto,*,Auto"
+          Background="{DynamicResource VistaChromeBackground}"
+          Classes.inactive="{Binding !$parent[Window].IsActive}"
+          chrome:WindowDecorationProperties.ElementRole="TitleBar">
+      <!-- The window's menu, behind Windows' Global Navigation glyph. -->
+      <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="6,0,0,0" VerticalAlignment="Center">
+        <Button x:Name="MenuButton" Classes="toolbar" VerticalAlignment="Center"
+                AutomationProperties.Name="Menu" ToolTip.Tip="Menu"
+                chrome:WindowDecorationProperties.ElementRole="User">
+          <TextBlock Text="&#xE700;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" />
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+              <MenuItem Header="_New plan…" InputGesture="Ctrl+N" Command="{Binding CreatePlanCommand}"
+                        ToolTip.Tip="Make a new plan with the onboarding wizard" />
+              <MenuItem Header="_Open plan…" InputGesture="Ctrl+O" Command="{Binding OpenPlanCommand}"
+                        ToolTip.Tip="Open a plan file" />
+              <Separator />
+              <MenuItem Header="_Edit budget…" Command="{Binding EditBudgetCommand}"
+                        ToolTip.Tip="Change the open plan's budget in the wizard" />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+      </StackPanel>
+      <StackPanel Grid.Column="2" Orientation="Horizontal">
+        <Button x:Name="MinimizeButton" Classes="caption" AutomationProperties.Name="Minimize" Click="OnMinimizeClick"
+                chrome:WindowDecorationProperties.ElementRole="MinimizeButton">
+          <TextBlock Text="&#xE921;" />
+        </Button>
+        <Button x:Name="MaximizeButton" Classes="caption" AutomationProperties.Name="Maximize" Click="OnMaximizeClick"
+                chrome:WindowDecorationProperties.ElementRole="MaximizeButton">
+          <TextBlock x:Name="MaximizeGlyph" Text="&#xE922;" />
+        </Button>
+        <Button x:Name="CloseButton" Classes="caption close" AutomationProperties.Name="Close" Click="OnCloseClick"
+                chrome:WindowDecorationProperties.ElementRole="CloseButton">
+          <TextBlock Text="&#xE8BB;" />
+        </Button>
+      </StackPanel>
+    </Grid>
+    <Border DockPanel.Dock="Top" Padding="12,6" IsVisible="{Binding IsNoticeShown}"
+            Background="{DynamicResource VistaNoticeBackground}">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="Dismiss" Command="{Binding DismissNoticeCommand}" />
+        <SelectableTextBlock Text="{Binding Notice}" TextWrapping="Wrap" VerticalAlignment="Center"
+                             Margin="0,0,12,0" />
+      </DockPanel>
+    </Border>
+    <Panel>
+      <views:StartView IsVisible="{Binding IsStartShown}" />
+      <views:WizardView DataContext="{Binding Wizard}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsWizardShown}" />
+      <views:BudgetView DataContext="{Binding Budget}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsBudgetShown}" />
+    </Panel>
+  </DockPanel>
+</Window>

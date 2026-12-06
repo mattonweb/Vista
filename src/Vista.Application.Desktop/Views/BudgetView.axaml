@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Vista.Application.Desktop.ViewModels"
+             xmlns:views="using:Vista.Application.Desktop.Views"
+             x:Class="Vista.Application.Desktop.Views.BudgetView"
+             x:DataType="vm:BudgetViewModel"
+             Background="{DynamicResource VistaSurfaceBackground}">
+  <!-- The open plan: its name, who it is for, when its budget starts, and the budget's summary. -->
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel MaxWidth="760" Margin="24,28,24,32" Spacing="4">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" VerticalAlignment="Top" Content="Edit budget"
+                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).EditBudgetCommand}"
+                ToolTip.Tip="Change this budget in the wizard" />
+        <TextBlock Text="{Binding Name}" FontSize="24" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+      <TextBlock Text="{Binding Household}" Opacity="0.75" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Starts}" Opacity="0.75" Margin="0,0,0,16" />
+      <views:SummaryView DataContext="{Binding Summary}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

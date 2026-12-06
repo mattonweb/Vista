@@ -1,0 +1,65 @@
+namespace Vista.Adapter.Plans.Contracts;
+
+using System.Collections.Immutable;
+
+/// <summary>
+/// What a budget adds up to: income less deductions, the expenses by group, and what is left over.
+/// </summary>
+public sealed record BudgetSummary
+{
+    /// <summary>
+    /// Gets the paychecks' combined gross pay.
+    /// </summary>
+    required public BudgetAmount GrossPay { get; init; }
+
+    /// <summary>
+    /// Gets each deduction's amount, in the budget's order.
+    /// </summary>
+    required public ImmutableArray<SummaryLine> Deductions { get; init; }
+
+    /// <summary>
+    /// Gets gross pay less every deduction.
+    /// </summary>
+    required public BudgetAmount TakeHomePay { get; init; }
+
+    /// <summary>
+    /// Gets the housing payment.
+    /// </summary>
+    required public SummaryLine Housing { get; init; }
+
+    /// <summary>
+    /// Gets the other fixed expenses, in the budget's order.
+    /// </summary>
+    required public ImmutableArray<SummaryLine> FixedExpenses { get; init; }
+
+    /// <summary>
+    /// Gets the fixed expenses' total, housing included.
+    /// </summary>
+    required public BudgetAmount FixedTotal { get; init; }
+
+    /// <summary>
+    /// Gets the variable expenses, in the budget's order.
+    /// </summary>
+    required public ImmutableArray<SummaryLine> VariableExpenses { get; init; }
+
+    /// <summary>
+    /// Gets the variable expenses' total.
+    /// </summary>
+    required public BudgetAmount VariableTotal { get; init; }
+
+    /// <summary>
+    /// Gets every expense: the fixed total and the variable total.
+    /// </summary>
+    required public BudgetAmount ExpenseTotal { get; init; }
+
+    /// <summary>
+    /// Gets take-home pay less every expense: what is left over, or the shortfall when it is negative.
+    /// </summary>
+    required public BudgetAmount Difference { get; init; }
+
+    /// <summary>
+    /// Gets the housing payment as a share of gross pay, rounded to a tenth of a percent; <see langword="null"/> when
+    /// there is no gross pay to compare it with.
+    /// </summary>
+    required public Percentage? HousingShareOfGrossPay { get; init; }
+}

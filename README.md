@@ -1,15 +1,44 @@
 # Vista
 
 Financial Vista: a desktop planning tool for personal finance, written in C# on [Avalonia](https://avaloniaui.net/).
+Vista plans forward; it does not track what was actually spent.
 
-- `src/` — the solution and its projects (created in the first coding session; names recorded in `CLAUDE.md`).
+## What it does now
+
+Phase 1 is one monthly budget for a working household that rents. On first launch, a six-step wizard asks who the
+plan is for, then walks through paychecks and deductions, rent, fixed expenses and variable expenses, each starting
+from a typical US figure the person can change, and ends with a summary: take-home pay, every expense, and what is
+left over each month and each year. Planning for a home you own arrives in a later phase.
+
+Vista keeps a plan in a file of its own (a `.vista` file) wherever the person saves it. It keeps no other copy.
+
+## Building
+
+Needs the .NET 10 SDK.
+
+```
+dotnet build src/Vista.slnx
+dotnet test src/Vista.slnx
+dotnet run --project src/Vista.Application.Desktop
+```
+
+## Layout
+
+- `src/Vista.Adapter.Plans` — the plan: its model, the starting figures, the budget math, and the plan file.
+- `src/Vista.Application.Desktop` — the window, the wizard and the budget page.
+- `src/Vista.Test.Unit` — the unit tests.
 - `CLAUDE.md` — the working agreement for AI coding sessions in this repository.
 - `src/.editorconfig` — the house C# style, a verbatim copy of the one in [Signalbox](https://github.com/mattonweb/Signalbox).
 
-The Avalonia version, the data store and any import or export formats are recorded here, with their versions, once
-they are chosen.
+## Stack and data
 
-Every figure, name and institution in this repository is invented. No real financial data is kept here.
+- Avalonia **12.2.1** (Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent).
+- The plan file is a JSON document written with System.Text.Json, which ships with .NET 10. The file records its
+  format number, now **1**; Vista will not open a file from a newer format. No import or export format exists yet.
+- Every package is pinned to one exact version. The full table, with what uses each, is in `CLAUDE.md` under Stack.
+
+Every figure, name and institution in this repository is invented. No real financial data is kept here, and
+`.gitignore` ignores `*.vista` so a plan file saved inside the clone is never committed.
 
 ## License
 

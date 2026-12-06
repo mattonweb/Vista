@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/Adapters/">
+    <Project Path="Vista.Adapter.Plans/Vista.Adapter.Plans.csproj" />
+  </Folder>
+  <Folder Name="/Deployables/">
+    <Project Path="Vista.Application.Desktop/Vista.Application.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Vista.Test.Unit/Vista.Test.Unit.csproj" />
+  </Folder>
+</Solution>

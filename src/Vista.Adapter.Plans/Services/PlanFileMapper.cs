@@ -1,0 +1,236 @@
+namespace Vista.Adapter.Plans.Services;
+
+using System;
+using System.Collections.Immutable;
+using System.Globalization;
+using System.Linq;
+using Vista.Adapter.Plans.Contracts;
+using Vista.Adapter.Plans.Entities;
+
+/// <summary>
+/// Maps a plan to the plan file's JSON shape and back. This is the one place the file's shape is known outside the
+/// entities themselves.
+/// </summary>
+internal static class PlanFileMapper
+{
+    /// <summary>
+    /// How a budget's starting month is written in the file.
+    /// </summary>
+    private const string MonthFormat = "yyyy-MM";
+
+    #region Public Methods
+
+    /// <summary>
+    /// Gets a plan in the file's shape.
+    /// </summary>
+    /// <param name="plan">The plan.</param>
+    /// <returns>The file's contents.</returns>
+    public static PlanFile ToFile(Plan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        Budget budget = plan.Budget;
+        Income income = budget.Income;
+        return new PlanFile
+        {
+            Format = PlanFile.CurrentFormat,
+            Household = [.. plan.Household.People.Select(ToEntry)],
+            Budget = new BudgetEntry
+            {
+                Starts = new DateOnly(budget.Starts.Year, budget.Starts.Month, 1)
+                    .ToString(MonthFormat, CultureInfo.InvariantCulture),
+                Paychecks = [.. income.Paychecks.Select(ToEntry)],
+                Deductions = [.. income.Deductions.Select(ToEntry)],
+                Housing = new HousingEntry { Kind = budget.Housing.Kind, Payment = ToEntry(budget.Housing.Payment) },
+                FixedExpenses = [.. budget.FixedExpenses.Select(ToEntry)],
+                VariableExpenses = [.. budget.VariableExpenses.Select(ToEntry)],
+            },
+        };
+    }
+
+    /// <summary>
+    /// Gets the plan a file holds.
+    /// </summary>
+    /// <param name="file">The file's contents.</param>
+    /// <returns>The plan.</returns>
+    /// <exception cref="ArgumentException">A value in the file is missing or not one a plan can hold.</exception>
+    /// <exception cref="FormatException">The budget's starting month is not written as <c>yyyy-MM</c>.</exception>
+    public static Plan ToPlan(PlanFile file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        BudgetEntry budget = file.Budget;
+        ArgumentNullException.ThrowIfNull(budget);
+        ArgumentNullException.ThrowIfNull(budget.Housing);
+        DateOnly starts = DateOnly.ParseExact(budget.Starts, MonthFormat, CultureInfo.InvariantCulture);
+        return new Plan
+        {
+            Household = new Household { People = Present(file.Household).Select(ToPerson).ToImmutableArray() },
+            Budget = new Budget
+            {
+                Starts = new BudgetMonth(starts.Year, starts.Month),
+                Income = new Income
+                {
+                    Paychecks = Present(budget.Paychecks).Select(ToPaycheck).ToImmutableArray(),
+                    Deductions = Present(budget.Deductions).Select(ToDeduction).ToImmutableArray(),
+                },
+                Housing = new Housing { Kind = budget.Housing.Kind, Payment = ToLine(budget.Housing.Payment) },
+                FixedExpenses = Present(budget.FixedExpenses).Select(ToLine).ToImmutableArray(),
+                VariableExpenses = Present(budget.VariableExpenses).Select(ToLine).ToImmutableArray(),
+            },
+        };
+    }
+
+    #endregion Public Methods
+
+    #region Private Methods
+
+    /// <summary>
+    /// Gets a list the file must hold, refusing one it left out.
+    /// </summary>
+    /// <typeparam name="T">The list's entry type.</typeparam>
+    /// <param name="entries">The list, as the file holds it.</param>
+    /// <returns>The same list.</returns>
+    /// <exception cref="ArgumentException">The file left the list out.</exception>
+    private static ImmutableArray<T> Present<T>(ImmutableArray<T> entries)
+    {
+        if (entries.IsDefault)
+        {
+            throw new ArgumentException("The plan file leaves out a list it must hold.", nameof(entries));
+        }
+
+        return entries;
+    }
+
+    /// <summary>
+    /// Gets a household member in the file's shape.
+    /// </summary>
+    /// <param name="person">The member.</param>
+    /// <returns>The entry.</returns>
+    private static PersonEntry ToEntry(Person person)
+    {
+        return new PersonEntry { Name = person.Name.Value, BirthDate = person.BirthDate, Role = person.Role };
+    }
+
+    /// <summary>
+    /// Gets a paycheck in the file's shape.
+    /// </summary>
+    /// <param name="paycheck">The paycheck.</param>
+    /// <returns>The entry.</returns>
+    private static PaycheckEntry ToEntry(Paycheck paycheck)
+    {
+        return new PaycheckEntry
+        {
+            Earner = paycheck.Earner.Value,
+            GrossPay = paycheck.GrossPay.Dollars,
+            Frequency = paycheck.Frequency,
+        };
+    }
+
+    /// <summary>
+    /// Gets a deduction in the file's shape.
+    /// </summary>
+    /// <param name="deduction">The deduction.</param>
+    /// <returns>The entry.</returns>
+    private static DeductionEntry ToEntry(Deduction deduction)
+    {
+        return new DeductionEntry
+        {
+            Name = deduction.Name.Value,
+            Kind = deduction.Kind,
+            Rate = deduction.Rate.Percent,
+        };
+    }
+
+    /// <summary>
+    /// Gets a budget line in the file's shape.
+    /// </summary>
+    /// <param name="line">The line.</param>
+    /// <returns>The entry.</returns>
+    private static LineEntry ToEntry(BudgetLine line)
+    {
+        return new LineEntry { Name = line.Name.Value, Amount = line.Amount.Dollars, Frequency = line.Frequency };
+    }
+
+    /// <summary>
+    /// Gets the household member a file entry holds.
+    /// </summary>
+    /// <param name="entry">The entry.</param>
+    /// <returns>The member.</returns>
+    private static Person ToPerson(PersonEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return new Person
+        {
+            Name = new PersonName(entry.Name),
+            BirthDate = entry.BirthDate,
+            Role = Known(entry.Role),
+        };
+    }
+
+    /// <summary>
+    /// Gets the paycheck a file entry holds.
+    /// </summary>
+    /// <param name="entry">The entry.</param>
+    /// <returns>The paycheck.</returns>
+    private static Paycheck ToPaycheck(PaycheckEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return new Paycheck
+        {
+            Earner = new PersonName(entry.Earner),
+            GrossPay = new Money(entry.GrossPay),
+            Frequency = Known(entry.Frequency),
+        };
+    }
+
+    /// <summary>
+    /// Gets the deduction a file entry holds.
+    /// </summary>
+    /// <param name="entry">The entry.</param>
+    /// <returns>The deduction.</returns>
+    private static Deduction ToDeduction(DeductionEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return new Deduction
+        {
+            Name = new LineName(entry.Name),
+            Kind = Known(entry.Kind),
+            Rate = new Percentage(entry.Rate),
+        };
+    }
+
+    /// <summary>
+    /// Gets the budget line a file entry holds.
+    /// </summary>
+    /// <param name="entry">The entry.</param>
+    /// <returns>The line.</returns>
+    private static BudgetLine ToLine(LineEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return new BudgetLine
+        {
+            Name = new LineName(entry.Name),
+            Amount = new Money(entry.Amount),
+            Frequency = Known(entry.Frequency),
+        };
+    }
+
+    /// <summary>
+    /// Refuses an enum value the file holds as a number Vista does not define.
+    /// </summary>
+    /// <typeparam name="TEnum">The enum.</typeparam>
+    /// <param name="value">The value.</param>
+    /// <returns>The same value.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The value is not defined.</exception>
+    private static TEnum Known<TEnum>(TEnum value)
+        where TEnum : struct, Enum
+    {
+        if (!Enum.IsDefined(value))
+        {
+            throw new ArgumentOutOfRangeException(nameof(value), value, "The plan file holds a value Vista does not know.");
+        }
+
+        return value;
+    }
+
+    #endregion Private Methods
+}

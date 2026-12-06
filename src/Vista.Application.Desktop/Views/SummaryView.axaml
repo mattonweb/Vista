@@ -1,0 +1,88 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Vista.Application.Desktop.ViewModels"
+             xmlns:dto="using:Vista.Application.Desktop.DTOs"
+             x:Class="Vista.Application.Desktop.Views.SummaryView"
+             x:DataType="vm:SummaryViewModel">
+  <!--
+    A budget's summary, laid out as a monthly budget spreadsheet: a section each for income, fixed expenses and
+    variable expenses, each row a month's and a year's worth, then the bottom line. The wizard's review and the budget
+    page both show it.
+  -->
+  <UserControl.Styles>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource VistaCardBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VistaCardBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="16,12" />
+    </Style>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style Selector="TextBlock.columnHead">
+      <Setter Property="Opacity" Value="0.6" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="TextAlignment" Value="Right" />
+    </Style>
+    <Style Selector="TextBlock.amount">
+      <Setter Property="TextAlignment" Value="Right" />
+    </Style>
+    <Style Selector="Border.row">
+      <Setter Property="Padding" Value="0,3" />
+    </Style>
+    <Style Selector="Border.row.total">
+      <Setter Property="BorderBrush" Value="{DynamicResource VistaCardBorder}" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+      <Setter Property="Margin" Value="0,4,0,0" />
+      <Setter Property="Padding" Value="0,6,0,0" />
+    </Style>
+    <Style Selector="Border.row.total TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </UserControl.Styles>
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="dto:SummaryRow">
+      <Border Classes="row" Classes.total="{Binding IsTotal}">
+        <Grid ColumnDefinitions="*,140,140">
+          <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Grid.Column="1" Classes="amount" Text="{Binding Monthly}" />
+          <TextBlock Grid.Column="2" Classes="amount" Text="{Binding Yearly}" />
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <StackPanel Spacing="12">
+    <Grid ColumnDefinitions="*,140,140" Margin="17,0">
+      <TextBlock Grid.Column="1" Classes="columnHead" Text="Monthly" />
+      <TextBlock Grid.Column="2" Classes="columnHead" Text="Yearly" />
+    </Grid>
+    <Border Classes="card">
+      <StackPanel>
+        <TextBlock Classes="section" Text="Income" />
+        <ItemsControl ItemsSource="{Binding IncomeRows}" AutomationProperties.Name="Income" />
+      </StackPanel>
+    </Border>
+    <Border Classes="card">
+      <StackPanel>
+        <TextBlock Classes="section" Text="Fixed expenses" />
+        <ItemsControl ItemsSource="{Binding FixedRows}" AutomationProperties.Name="Fixed expenses" />
+      </StackPanel>
+    </Border>
+    <Border Classes="card">
+      <StackPanel>
+        <TextBlock Classes="section" Text="Variable expenses" />
+        <ItemsControl ItemsSource="{Binding VariableRows}" AutomationProperties.Name="Variable expenses" />
+      </StackPanel>
+    </Border>
+    <Border Classes="card">
+      <StackPanel>
+        <TextBlock Classes="section" Text="Each month" />
+        <ItemsControl ItemsSource="{Binding ResultRows}" AutomationProperties.Name="Each month" />
+        <TextBlock Text="{Binding HousingShare}" Opacity="0.7" Margin="0,10,0,0" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>
