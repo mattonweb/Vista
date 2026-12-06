@@ -1,0 +1,156 @@
+# CLAUDE.md — Vista
+
+## Recent changes (attended edits to this file — read, then carry on)
+
+- **2026-12-06 (attended session with Matt): this file was written and the repository set up.** Nothing here has
+  run yet. The solution does not exist until the first session creates it; the layout section below says where.
+  Matt chose the stack the same day: a C# desktop application on Avalonia, with the same window chrome as Markpad.
+  The "Reference repository" section below says how to read Markpad and what to take from it.
+
+Orientation for Claude Code sessions in this repository. It is **public** and exists for one purpose: Vista
+(Financial Vista), a desktop planning tool for personal finance. It is a side project of Matt's. Build it so that someone
+who clones the repository can read it: small, conventional, and explained by its own code and comments rather than
+by anything outside the repository.
+
+## Working agreement — Matt commits; you never do
+
+All work happens on `main`. There are no feature branches, no pull requests and no pipeline. You change files in the
+working tree, build and test, and stop. **Matt reviews the tree and makes every commit himself, under his own
+identity.** A hook (`.claude/hooks/git-guardrail`, `handback` profile) denies `git commit`, `git push`, `git merge`,
+`git rebase`, `git reset`, forced or destructive forms of the other git commands, and anything that rewrites history.
+If it denies a command you were about to run, that is the agreement working, not a defect: do not look for another
+way to make the same change.
+
+- **End every session with a drafted commit message** in the form the `devops-git-conventions` skill gives
+  (`.claude/skills/devops-git-conventions/references/commit-messages.md`): a Conventional Commits subject of at most
+  72 characters, a body that says why, and a last line that names the verification you ran. Put it in your final
+  message so Matt can paste it. Write it in his voice, in the first person or with no actor, since he is the one
+  committing. A drafted message with no verification line means the work was not verified, and say so plainly if
+  that is the case.
+- **Leave the tree in a state that builds.** If you must stop midway, say exactly which files are half done.
+- **Never touch files you did not change.** No reformatting passes, no `dotnet format` across the solution unless the
+  session asks for it.
+- **Read-only git is always fine:** `status`, `diff`, `log`, `show`, `branch`.
+
+**This repository is public: nothing private goes into it.** No keys, no credentials, no connection strings, no
+personal data, no reference to any other person's or company's internal systems, and nothing copied from a private
+repository. If a request would put anything of that kind into the tree, decline it and say why.
+
+**Real financial data never enters the tree. This is the rule most likely to be broken here, so it is stated
+separately.** No real account or routing numbers, balances, income, debts, holdings, transactions, statements or
+exports from a bank, broker or budgeting tool, and no real institution login of any kind: not in code, tests,
+fixtures, sample files, screenshots, documentation or a drafted commit message. Every figure, name and institution
+in the repository is invented and obviously so. Wherever the application keeps a person's own data, that place is
+outside the repository or gitignored before the first file is written to it, and you say where it is in your final
+message. If Matt pastes his own numbers into a session to explain a problem, use them to reason and write invented
+ones into the files.
+
+## Stack
+
+- .NET 10 SDK (10.0.x is installed on this machine) and C# 14, the versions the house C# skill is written for.
+- **User-interface framework: Avalonia** (Matt, 2026-12-06), a desktop application like Markpad. Start from the
+  Avalonia version Markpad pins, re-check it on NuGet when the project is created, and record the exact version
+  here and in `README.md`.
+- **Where the data is stored, and any import or export format, are not chosen.** Matt chooses them. Do not pick a
+  store, and do not write code that depends on one, until he has; then record the choice and its version here and
+  in `README.md`.
+- **Pin every dependency to one exact version**, and keep a table of them here (package, version, used by), as
+  Markpad's `CLAUDE.md` does.
+- Tests: MSTest, written as the `code-csharp-mstest` skill describes.
+
+## Layout (intended; created by the first session)
+
+```
+Directory.Build.props               settings and analyzers every project shares
+src/
+  Vista.slnx                        the one solution file
+  Vista.Application.Desktop/        the Avalonia window and the composition root
+  Vista.Test.Unit/                  its unit tests
+  .editorconfig                     house copy, see below
+```
+
+Project names follow the `dotnet-solution-architecture` skill: `Vista.<Kind>.<Name>`. Add each later project to this
+section in the same session that creates it.
+
+## Reference repository: Markpad, read-only
+
+Markpad is Matt's other Avalonia desktop application: public, at <https://github.com/mattonweb/Markpad>, cloned at
+`C:\Source\Markpad`. `.claude/settings.json` adds that folder to the session so you can read it. Vista is set up
+the way Markpad is, and Matt wants **the same window chrome**. Read Markpad before you create the solution.
+
+**What to take from it:**
+
+| Read | For |
+|---|---|
+| `Directory.Build.props` | The shared compiler settings and the three analyzer pins. Vista's starts as a copy |
+| `src/Markpad.slnx`, `src/Markpad.Application.Desktop/Markpad.Application.Desktop.csproj`, `app.manifest` | The shape of the solution and of an Avalonia application project |
+| `Program.cs`, `App.axaml`, `App.axaml.cs`, `Composition.cs` in that project | Start-up, the theme, and the composition root |
+| `Views/MainWindow.axaml` and `Views/MainWindow.axaml.cs` | **The window chrome**: the window extends into the title bar and draws its own 40-pixel strip, with the minimize, maximize and close buttons marked by `WindowDecorationProperties.ElementRole` so Windows still handles dragging, Snap and the snap layouts. The chrome's light and dark colors are resources in the same file |
+| `docs/SDD.md` section 8, "Title bar" | Why the chrome is built that way |
+| `src/Markpad.Test.Unit/Markpad.Test.Unit.csproj` | The test project's shape and pins |
+| `CLAUDE.md`, the Stack table | Which versions were pinned, and when |
+
+**Rules for using it:**
+
+- **Read only.** Never edit, create or delete a file under `C:\Source\Markpad`, and run nothing there: no build, no
+  test, no `dotnet` or `npm` command, and no git command that writes. Its working tree may hold Matt's uncommitted
+  work; read the files as they are on disk.
+- **The chrome is Matt's design; reproduce it, do not redesign it.** The strip's height, its colors in both themes,
+  the active and inactive states, the caption buttons and their hover colors, and the menu button at the left all
+  carry over as Markpad has them. Markpad's strip also holds a tab strip and document commands that Vista may not
+  have. Leave out what Vista has no use for, and **ask Matt what goes in the strip** rather than inventing content
+  for it. Any other change to how the window looks is his to make.
+- **Copy the code you need and rename it.** Markpad and Vista have the same owner and the same license. Resource
+  keys, namespaces and file names that say `Markpad` say `Vista` here. Files Markpad copied from a third party keep
+  their license file when they come across (`Assets/Toolbar/LICENSE.txt` travels with the toolbar icons).
+- **Take the infrastructure, not the product.** Markpad's web page, its WebView, its Markdown, document, shell and
+  update projects, its installer and its pipeline are Markpad's. None of them comes across unless Matt asks for it.
+- **Nothing in Vista depends on Markpad.** No project reference, no file link, no path into `C:\Source\Markpad` in
+  any project file. Someone who clones only Vista must be able to build it.
+- If `C:\Source\Markpad` is missing or you cannot read it, stop and say so; do not rebuild the chrome from memory.
+
+## Skills: reached by junction, owned by Matt
+
+`.claude/skills/` holds 5 Windows junctions, never copies, each gitignored. They point into the public
+[Signalbox](https://github.com/mattonweb/Signalbox) repository, cloned at `C:\Source\Signalbox`; its `REPO-SETUP.md`
+explains the mechanism.
+
+| Skill | What it governs |
+|---|---|
+| `code-software-standards` | The language-neutral half of the house code standards, read before the language skill |
+| `code-csharp-standards` | House C# rules: file layout, type taxonomy, method shape, the 500-line ceiling, allowed language features. Its enforceable half is `src/.editorconfig` plus the analyzers |
+| `code-csharp-mstest` | How tests are written: naming, assertion patterns, structure |
+| `dotnet-solution-architecture` | Which projects exist and what each may reference: `{{solution}}.{{kind}}.{{name}}` naming, the four project kinds, the dependency rules, and the public surface of a class library. Read it before creating a project or adding a project reference |
+| `devops-git-conventions` | The commit-message form you draft for Matt. Its branch, pull-request and tag sections do not apply here; this repository has no branches and no pipeline |
+
+⛔ **Matt owns every skill. Never edit a file under `.claude/skills/`**, however wrong it looks; report the defect in
+your final message instead. Each skill there is a Windows junction to another repository, so an edit through it
+lands in that repository's working tree.
+
+**Commit scopes (`devops-git-conventions` section 3): one scope per drafted commit, from this list, or none when the
+change spans the repository.** `app` (the application), `tests` (the unit tests), `deps` (package updates), `docs`
+(`README.md`), `skills` (junctions and their gitignore lines), `charter` (this file), `build` (`Directory.Build.props` and other build settings). A scope that is not here is
+added to this list in its own commit before the commit that uses it; never invented in the message.
+
+**The 500-line ceiling (`code-csharp-standards` section 8): the named-exception list for this repository is
+EMPTY**, and the repository starts with no files over it. A file that needs to exceed the ceiling gets its entry
+here, with its line count and a reason, in the same session that creates it.
+
+**Solution architecture (`dotnet-solution-architecture` section 7): adoption state `conforming`.** The solution does
+not exist yet, so every project is created to the standard: one Application to start, and both test projects
+optional. A capability that earns its own project is a `Vista.Adapter.<Name>` or a `Vista.Library.<Name>`; a
+workflow across capabilities is a `Vista.Orchestrator.<Name>`; the Application holds presentation and composition,
+never application logic. A change that would break a dependency rule or make an internal type public is declined
+with the reason.
+
+The house `.editorconfig` (`src/.editorconfig`) and `.gitattributes` are verbatim copies of Signalbox's root files,
+applied 2026-12-06. A copy that differs from Signalbox is drift: it is fixed in Signalbox first, never here.
+
+## Session start
+
+1. `git status` and `git log -1` in this repository, so you know what Matt last committed and whether the tree
+   already holds uncommitted work from an earlier session. **Uncommitted work is Matt's to commit, not yours to
+   discard.** Build on it or ask; never revert it.
+2. Read this file in full. If a tool's behavior disagrees with it, stop that thread and report the surprise in your
+   final message rather than working around it.
+3. If the skills under `.claude/skills/` look stale or missing, say so; Matt pulls Signalbox. Do not pull it yourself.
