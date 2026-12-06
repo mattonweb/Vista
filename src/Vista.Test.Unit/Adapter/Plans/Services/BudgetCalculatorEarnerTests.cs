@@ -72,6 +72,34 @@ public sealed class BudgetCalculatorEarnerTests
     }
 
     /// <summary>
+    /// Unit test to verify that each paycheck has a line of its own, named for its earner, with its share of all
+    /// gross pay.
+    /// </summary>
+    [TestMethod]
+    public void Summarize_TwoPaychecks_GivesALineForEach()
+    {
+        // Arrange (Given)
+        Budget budget = Sample(new PersonName("Sam"));
+
+        // Act (When)
+        BudgetSummary summary = this._calculator!.Summarize(budget);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            new LineName("Sam's pay"),
+            summary.Paychecks[1].Name,
+            "The second paycheck should be named for Sam.");
+        Assert.AreEqual(
+            new Money(3000m),
+            summary.Paychecks[1].Amount.Monthly,
+            "Sam's paycheck should be $3,000 a month.");
+        Assert.AreEqual(
+            new Percentage(36.6m),
+            summary.Paychecks[1].Share,
+            "$3,000 of $8,200 should be 36.6% of gross pay.");
+    }
+
+    /// <summary>
     /// Unit test to verify that a deduction from a person with no paycheck takes nothing.
     /// </summary>
     [TestMethod]

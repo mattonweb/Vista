@@ -25,32 +25,39 @@ internal sealed class SummaryViewModel
     /// Initializes a new instance of the <see cref="SummaryViewModel"/> class.
     /// </summary>
     /// <param name="summary">The budget's summary.</param>
-    public SummaryViewModel(BudgetSummary summary)
+    /// <param name="editing">
+    /// The budget summarized, when its lines can be edited from the summary; <see langword="null"/> to show it only to
+    /// read.
+    /// </param>
+    public SummaryViewModel(BudgetSummary summary, Budget? editing)
     {
         ArgumentNullException.ThrowIfNull(summary);
+        int percentages = editing is null ? 0 : editing.Income.Deductions.Length;
+        this.IsEditable = editing is not null;
         this.IncomeRows =
         [
-            Row("Gross pay", summary.GrossPay, null, false),
-            .. summary.Deductions.Select(Deducted),
-            Row("Take-home pay", summary.TakeHomePay, summary.TakeHomeShareOfGrossPay, true),
+            .. summary.Paychecks.Select((line, index) => Row(line, this.Ref(LineKind.Paycheck, index))),
+            Row("Gross pay", summary.GrossPay, null, true, null),
+            .. summary.Deductions.Select((line, index) => Deducted(line, this.DeductionRef(index, percentages))),
+            Row("Take-home pay", summary.TakeHomePay, summary.TakeHomeShareOfGrossPay, true, null),
         ];
         this.FixedRows =
         [
-            Row(summary.Housing),
-            .. summary.FixedExpenses.Select(Row),
-            Row("Fixed expenses", summary.FixedTotal, summary.FixedShareOfExpenses, true),
+            Row(summary.Housing, this.Ref(LineKind.Housing, 0)),
+            .. summary.FixedExpenses.Select((line, index) => Row(line, this.Ref(LineKind.FixedExpense, index))),
+            Row("Fixed expenses", summary.FixedTotal, summary.FixedShareOfExpenses, true, null),
         ];
         this.VariableRows =
         [
-            .. summary.VariableExpenses.Select(Row),
-            Row("Variable expenses", summary.VariableTotal, summary.VariableShareOfExpenses, true),
+            .. summary.VariableExpenses.Select((line, index) => Row(line, this.Ref(LineKind.VariableExpense, index))),
+            Row("Variable expenses", summary.VariableTotal, summary.VariableShareOfExpenses, true, null),
         ];
         bool isShort = summary.Difference.Monthly.Dollars < 0m;
         this.ResultRows =
         [
-            Row("Take-home pay", summary.TakeHomePay, null, false),
-            Row("Expenses", summary.ExpenseTotal, null, false),
-            Row(isShort ? "Short" : "Left over", summary.Difference, null, true),
+            Row("Take-home pay", summary.TakeHomePay, null, false, null),
+            Row("Expenses", summary.ExpenseTotal, null, false, null),
+            Row(isShort ? "Short" : "Left over", summary.Difference, null, true, null),
         ];
         this.Headline = string.Create(
             Dollars,
@@ -65,6 +72,11 @@ internal sealed class SummaryViewModel
     #endregion Constructors
 
     #region Properties
+
+    /// <summary>
+    /// Gets a value indicating whether the budget's lines can be edited from the summary.
+    /// </summary>
+    public bool IsEditable { get; }
 
     /// <summary>
     /// Gets the income section: gross pay, each deduction, and take-home pay.
@@ -128,8 +140,9 @@ internal sealed class SummaryViewModel
     /// <param name="amount">The amount.</param>
     /// <param name="share">The row's share of what its section is measured against; <see langword="null"/> for none.</param>
     /// <param name="isTotal">Whether the row is a total.</param>
+    /// <param name="line">The budget line the row shows, when it can be edited; otherwise <see langword="null"/>.</param>
     /// <returns>The row.</returns>
-    private static SummaryRow Row(string label, BudgetAmount amount, Percentage? share, bool isTotal)
+    private static SummaryRow Row(string label, BudgetAmount amount, Percentage? share, bool isTotal, LineRef? line)
     {
         return new SummaryRow
         {
@@ -138,6 +151,7 @@ internal sealed class SummaryViewModel
             Yearly = Formats.Money(amount.Yearly),
             Share = Formats.Share(share),
             IsTotal = isTotal,
+            Line = line,
         };
     }
 
@@ -145,25 +159,27 @@ internal sealed class SummaryViewModel
     /// Gets a row for an expense line of the summary.
     /// </summary>
     /// <param name="line">The line.</param>
+    /// <param name="lineRef">The budget line it shows, when it can be edited; otherwise <see langword="null"/>.</param>
     /// <returns>The row.</returns>
-    private static SummaryRow Row(SummaryLine line)
+    private static SummaryRow Row(SummaryLine line, LineRef? lineRef)
     {
-        return Row(line.Name.Value, line.Amount, line.Share, false);
+        return Row(line.Name.Value, line.Amount, line.Share, false, lineRef);
     }
 
     /// <summary>
     /// Gets a row for a deduction, its amount shown as taken away.
     /// </summary>
     /// <param name="line">The deduction's line.</param>
+    /// <param name="lineRef">The deduction, when it can be edited; otherwise <see langword="null"/>.</param>
     /// <returns>The row.</returns>
-    private static SummaryRow Deducted(SummaryLine line)
+    private static SummaryRow Deducted(SummaryLine line, LineRef? lineRef)
     {
         BudgetAmount taken = new BudgetAmount
         {
             Monthly = new Money(-line.Amount.Monthly.Dollars),
             Yearly = new Money(-line.Amount.Yearly.Dollars),
         };
-        return Row(line.Name.Value, taken, line.Share, false);
+        return Row(line.Name.Value, taken, line.Share, false, lineRef);
     }
 
     /// <summary>
@@ -197,6 +213,31 @@ internal sealed class SummaryViewModel
         }
 
         return string.Create(Dollars, $"Rent is {share.Value.Percent:0.0}% of gross pay.");
+    }
+
+    /// <summary>
+    /// Gets the reference to a budget line, when the summary's lines can be edited.
+    /// </summary>
+    /// <param name="kind">The line's kind.</param>
+    /// <param name="index">Its place in the budget's list of its kind.</param>
+    /// <returns>The reference; <see langword="null"/> when the summary is only to read.</returns>
+    private LineRef? Ref(LineKind kind, int index)
+    {
+        return this.IsEditable ? new LineRef { Kind = kind, Index = index } : null;
+    }
+
+    /// <summary>
+    /// Gets the reference to a deduction from its place among the summary's deductions, where the deductions that are
+    /// a share of pay come before those of a set amount.
+    /// </summary>
+    /// <param name="index">Its place among the summary's deductions.</param>
+    /// <param name="percentages">How many deductions are a share of pay.</param>
+    /// <returns>The reference; <see langword="null"/> when the summary is only to read.</returns>
+    private LineRef? DeductionRef(int index, int percentages)
+    {
+        return index < percentages
+            ? this.Ref(LineKind.Deduction, index)
+            : this.Ref(LineKind.FixedDeduction, index - percentages);
     }
 
     #endregion Private Methods

@@ -30,4 +30,15 @@ internal sealed record SummaryRow
     /// Gets a value indicating whether the row is a total, which the screen sets in bold above a rule.
     /// </summary>
     required public bool IsTotal { get; init; }
+
+    /// <summary>
+    /// Gets the budget line the row shows, when the row can be edited; <see langword="null"/> for a total, and for
+    /// every row of a summary shown only to read.
+    /// </summary>
+    public LineRef? Line { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the row can be edited.
+    /// </summary>
+    public bool IsEditable => this.Line is not null;
 }

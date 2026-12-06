@@ -10,11 +10,13 @@ plan is for, then walks through paychecks and deductions, rent, fixed expenses a
 from a typical US figure the person can change, and ends with a review of every line. The budget page then sums the
 budget up as a short report: what is left over each month, beside take-home pay, expenses and what is saved from
 pay, and a card each for income, fixed expenses and variable expenses with its total. A card opens the details,
-which give every line as a month's and a year's worth. Deductions from pay can be a percentage or a set amount, such
-as a health insurance premium; a percentage can come from everyone's pay or from one earner's, such as that person's
-own 401(k). Every line shows its share of gross pay or of all expenses. A bill paid quarterly, twice a year or
-yearly can be given the month it is due; the details then show the first twelve months one by one, with each bill in
-the months it lands in, and name the tightest month. Planning for a home you own arrives in a later phase.
+which give every line as a month's and a year's worth; a line's pencil opens an editor to change or remove it, each
+section can add a line, and every change is saved to the plan's file at once. Deductions from pay can be a
+percentage or a set amount, such as a health insurance premium; a percentage can come from everyone's pay or from
+one earner's, such as that person's own 401(k). Every line shows its share of gross pay or of all expenses. A bill
+paid quarterly, twice a year or yearly can be given the month it is due; the details then show the first twelve
+months one by one, with each bill in the months it lands in, and name the tightest month. Planning for a home you
+own arrives in a later phase.
 
 Vista keeps a plan in a file of its own (a `.vista` file) wherever the person saves it. It keeps no other copy.
 

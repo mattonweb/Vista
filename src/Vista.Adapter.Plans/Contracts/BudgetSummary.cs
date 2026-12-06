@@ -13,6 +13,11 @@ public sealed record BudgetSummary
     required public BudgetAmount GrossPay { get; init; }
 
     /// <summary>
+    /// Gets each paycheck's gross pay, in the budget's order, named for its earner, with its share of all gross pay.
+    /// </summary>
+    required public ImmutableArray<SummaryLine> Paychecks { get; init; }
+
+    /// <summary>
     /// Gets each deduction's amount: the percentage deductions, then the fixed ones, each in the budget's order.
     /// </summary>
     required public ImmutableArray<SummaryLine> Deductions { get; init; }

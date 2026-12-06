@@ -2,13 +2,15 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Vista.Application.Desktop.ViewModels"
              xmlns:dto="using:Vista.Application.Desktop.DTOs"
+             xmlns:views="using:Vista.Application.Desktop.Views"
              x:Class="Vista.Application.Desktop.Views.SummaryView"
              x:DataType="vm:SummaryViewModel">
   <!--
     A budget's summary, laid out as a monthly budget spreadsheet: a section each for income, fixed expenses and
     variable expenses, each row a month's and a year's worth and its share, then the bottom line. A section's heading
     says what its shares are measured against. When a bill has a month it is due, a last section shows the first
-    twelve months one by one. The wizard's review and the budget page both show it.
+    twelve months one by one. The wizard's review and the budget page both show it; on the budget page each line has
+    a pencil that opens its editor, and each section can add a line.
   -->
   <UserControl.Styles>
     <Style Selector="Border.card">
@@ -56,6 +58,23 @@
     <Style Selector="Border.row.total TextBlock">
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
+    <Style Selector="Button.pencil">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="6,2" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.pencil TextBlock">
+      <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Opacity" Value="0.7" />
+    </Style>
+    <Style Selector="StackPanel.adds">
+      <Setter Property="Orientation" Value="Horizontal" />
+      <Setter Property="Spacing" Value="8" />
+      <Setter Property="Margin" Value="0,10,0,0" />
+    </Style>
     <Style Selector="Border.row.tightest TextBlock">
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
@@ -63,11 +82,17 @@
   <UserControl.DataTemplates>
     <DataTemplate DataType="dto:SummaryRow">
       <Border Classes="row" Classes.total="{Binding IsTotal}">
-        <Grid ColumnDefinitions="*,140,140,90">
+        <Grid ColumnDefinitions="*,140,140,90,36">
           <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
           <TextBlock Grid.Column="1" Classes="amount" Text="{Binding Monthly}" />
           <TextBlock Grid.Column="2" Classes="amount" Text="{Binding Yearly}" />
           <TextBlock Grid.Column="3" Classes="share" Text="{Binding Share}" />
+          <Button Grid.Column="4" Classes="pencil" IsVisible="{Binding IsEditable}"
+                  Command="{Binding $parent[views:BudgetView].((vm:BudgetViewModel)DataContext).EditLineCommand, FallbackValue={x:Null}}"
+                  CommandParameter="{Binding Line}" ToolTip.Tip="{Binding Label, StringFormat='Edit {0}'}"
+                  AutomationProperties.Name="{Binding Label, StringFormat='Edit {0}'}">
+            <TextBlock Text="&#xE70F;" />
+          </Button>
         </Grid>
       </Border>
     </DataTemplate>
@@ -83,36 +108,52 @@
     </DataTemplate>
   </UserControl.DataTemplates>
   <StackPanel Spacing="12">
-    <Grid ColumnDefinitions="*,140,140,90" Margin="17,0">
+    <Grid ColumnDefinitions="*,140,140,90,36" Margin="17,0">
       <TextBlock Grid.Column="1" Classes="columnHead centered" Text="Monthly" />
       <TextBlock Grid.Column="2" Classes="columnHead centered" Text="Yearly" />
       <TextBlock Grid.Column="3" Classes="columnHead centered" Text="Share" />
     </Grid>
     <Border x:Name="IncomeCard" Classes="card">
       <StackPanel>
-        <Grid ColumnDefinitions="*,140,140,90">
+        <Grid ColumnDefinitions="*,140,140,90,36">
           <TextBlock Classes="section" Text="Income" />
           <TextBlock Grid.Column="3" Classes="basis" Text="of gross pay" Margin="0,0,0,8" />
         </Grid>
         <ItemsControl ItemsSource="{Binding IncomeRows}" AutomationProperties.Name="Income" />
+        <StackPanel Classes="adds" IsVisible="{Binding IsEditable}">
+          <Button Content="Add a paycheck" CommandParameter="{x:Static vm:LineKind.Paycheck}"
+                  Command="{Binding $parent[views:BudgetView].((vm:BudgetViewModel)DataContext).AddLineCommand, FallbackValue={x:Null}}" />
+          <Button Content="Add a deduction" CommandParameter="{x:Static vm:LineKind.Deduction}"
+                  Command="{Binding $parent[views:BudgetView].((vm:BudgetViewModel)DataContext).AddLineCommand, FallbackValue={x:Null}}" />
+          <Button Content="Add a set amount" CommandParameter="{x:Static vm:LineKind.FixedDeduction}"
+                  Command="{Binding $parent[views:BudgetView].((vm:BudgetViewModel)DataContext).AddLineCommand, FallbackValue={x:Null}}" />
+        </StackPanel>
       </StackPanel>
     </Border>
     <Border x:Name="FixedCard" Classes="card">
       <StackPanel>
-        <Grid ColumnDefinitions="*,140,140,90">
+        <Grid ColumnDefinitions="*,140,140,90,36">
           <TextBlock Classes="section" Text="Fixed expenses" />
           <TextBlock Grid.Column="3" Classes="basis" Text="of expenses" Margin="0,0,0,8" />
         </Grid>
         <ItemsControl ItemsSource="{Binding FixedRows}" AutomationProperties.Name="Fixed expenses" />
+        <StackPanel Classes="adds" IsVisible="{Binding IsEditable}">
+          <Button Content="Add a fixed expense" CommandParameter="{x:Static vm:LineKind.FixedExpense}"
+                  Command="{Binding $parent[views:BudgetView].((vm:BudgetViewModel)DataContext).AddLineCommand, FallbackValue={x:Null}}" />
+        </StackPanel>
       </StackPanel>
     </Border>
     <Border x:Name="VariableCard" Classes="card">
       <StackPanel>
-        <Grid ColumnDefinitions="*,140,140,90">
+        <Grid ColumnDefinitions="*,140,140,90,36">
           <TextBlock Classes="section" Text="Variable expenses" />
           <TextBlock Grid.Column="3" Classes="basis" Text="of expenses" Margin="0,0,0,8" />
         </Grid>
         <ItemsControl ItemsSource="{Binding VariableRows}" AutomationProperties.Name="Variable expenses" />
+        <StackPanel Classes="adds" IsVisible="{Binding IsEditable}">
+          <Button Content="Add a variable expense" CommandParameter="{x:Static vm:LineKind.VariableExpense}"
+                  Command="{Binding $parent[views:BudgetView].((vm:BudgetViewModel)DataContext).AddLineCommand, FallbackValue={x:Null}}" />
+        </StackPanel>
       </StackPanel>
     </Border>
     <Border Classes="card">

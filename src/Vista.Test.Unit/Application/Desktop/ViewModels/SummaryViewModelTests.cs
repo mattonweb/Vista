@@ -60,7 +60,7 @@ public sealed class SummaryViewModelTests
             FixedExpenses = [],
             VariableExpenses = [Line("Groceries", 300m)],
         };
-        this._summary = new SummaryViewModel(new BudgetCalculator().Summarize(budget));
+        this._summary = new SummaryViewModel(new BudgetCalculator().Summarize(budget), null);
     }
 
     #region Public Methods
@@ -117,13 +117,13 @@ public sealed class SummaryViewModelTests
         SummaryViewModel summary = this._summary!;
 
         // Act (When)
-        SummaryRow row = summary.IncomeRows[2];
+        SummaryRow row = summary.IncomeRows[3];
 
         // Assert (Then)
         Assert.AreEqual(
             "Health insurance",
             row.Label,
-            "The set-amount deduction should follow the percentage deduction.");
+            "The set-amount deduction should follow the paycheck, gross pay and the percentage deduction.");
         Assert.AreEqual(
             "-$130.00",
             row.Monthly,

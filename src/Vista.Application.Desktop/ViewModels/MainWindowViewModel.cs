@@ -164,7 +164,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject
         BudgetSummary summary = this._services.Calculator.Summarize(opening.Plan.Budget);
         this.Notice = string.Empty;
         this.Wizard = null;
-        this.Budget = new BudgetViewModel(opening.Plan, path.Value, summary);
+        this.Budget = new BudgetViewModel(opening.Plan, path.Value, summary, this._services);
     }
 
     /// <summary>

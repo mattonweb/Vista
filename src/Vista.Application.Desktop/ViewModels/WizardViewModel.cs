@@ -239,7 +239,7 @@ internal sealed partial class WizardViewModel : ObservableObject
         }
 
         BudgetSummary summary = this._services.Calculator.Summarize(plan.Budget);
-        this.Saved?.Invoke(this, new BudgetViewModel(plan, location.Value, summary));
+        this.Saved?.Invoke(this, new BudgetViewModel(plan, location.Value, summary, this._services));
     }
 
     /// <summary>
@@ -346,7 +346,7 @@ internal sealed partial class WizardViewModel : ObservableObject
         Budget? budget = this.ToBudget();
         if (budget is not null)
         {
-            this.Summary = new SummaryViewModel(this._services.Calculator.Summarize(budget));
+            this.Summary = new SummaryViewModel(this._services.Calculator.Summarize(budget), null);
         }
 
         this.FinishCommand.NotifyCanExecuteChanged();

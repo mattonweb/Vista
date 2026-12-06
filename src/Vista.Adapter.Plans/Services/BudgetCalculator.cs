@@ -54,6 +54,7 @@ internal sealed class BudgetCalculator : IBudgetCalculator
         return new BudgetSummary
         {
             GrossPay = Amount(grossPay),
+            Paychecks = [.. income.Paychecks.Select(paycheck => Line(paycheck, grossPay))],
             Deductions =
             [
                 .. income.Deductions.Select(deduction => Line(deduction, income, grossPay)),
@@ -261,6 +262,18 @@ internal sealed class BudgetCalculator : IBudgetCalculator
     private static SummaryLine Line(LineName name, decimal yearly, decimal whole)
     {
         return new SummaryLine { Name = name, Amount = Amount(yearly), Share = ShareOf(yearly, whole) };
+    }
+
+    /// <summary>
+    /// Gets a paycheck as a summary line, named for its earner.
+    /// </summary>
+    /// <param name="paycheck">The paycheck.</param>
+    /// <param name="grossPay">The year's gross pay of every paycheck, in dollars.</param>
+    /// <returns>The summary line.</returns>
+    private static SummaryLine Line(Paycheck paycheck, decimal grossPay)
+    {
+        LineName name = new LineName(paycheck.Earner.Value + "'s pay");
+        return Line(name, Yearly(paycheck.GrossPay, paycheck.Frequency), grossPay);
     }
 
     /// <summary>
