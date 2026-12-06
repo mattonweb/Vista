@@ -5,18 +5,180 @@
              x:Class="Vista.Application.Desktop.Views.BudgetView"
              x:DataType="vm:BudgetViewModel"
              Background="{DynamicResource VistaSurfaceBackground}">
-  <!-- The open plan: its name, who it is for, when its budget starts, and the budget's summary. -->
-  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-    <StackPanel MaxWidth="760" Margin="24,28,24,32" Spacing="4">
-      <DockPanel>
-        <Button DockPanel.Dock="Right" VerticalAlignment="Top" Content="Edit budget"
-                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).EditBudgetCommand}"
-                ToolTip.Tip="Change this budget in the wizard" />
-        <TextBlock Text="{Binding Name}" FontSize="24" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-      </DockPanel>
-      <TextBlock Text="{Binding Household}" Opacity="0.75" TextWrapping="Wrap" />
-      <TextBlock Text="{Binding Starts}" Opacity="0.75" Margin="0,0,0,16" />
-      <views:SummaryView DataContext="{Binding Summary}" />
-    </StackPanel>
-  </ScrollViewer>
+  <!--
+    The open plan. The budget page is a short report: the plan's name, who it is for and when its budget starts, a
+    headline card with what is left over each month, and a card for each group of lines with its total. A group's card
+    opens the details at that group: the budget line by line.
+  -->
+  <UserControl.Styles>
+    <Style Selector="TextBlock.pageTitle">
+      <Setter Property="FontSize" Value="24" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="TextBlock.subtitle">
+      <Setter Property="Opacity" Value="0.75" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Border.headline">
+      <Setter Property="Background" Value="{DynamicResource AccentButtonBackground}" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="24,20" />
+    </Style>
+    <Style Selector="Border.headline TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource AccentButtonForeground}" />
+    </Style>
+    <Style Selector="Border.figure">
+      <Setter Property="Background" Value="#26FFFFFF" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="12,8" />
+      <Setter Property="MinWidth" Value="150" />
+    </Style>
+    <Style Selector="TextBlock.figureLabel">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="LetterSpacing" Value="0.5" />
+    </Style>
+    <Style Selector="Button.group">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Background" Value="{DynamicResource VistaCardBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VistaCardBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="16,12" />
+    </Style>
+    <Style Selector="Button.back">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="8,4" />
+    </Style>
+    <Style Selector="TextBlock.groupName">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.note">
+      <Setter Property="Opacity" Value="0.7" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.groupTotal">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <Style Selector="TextBlock.chevron">
+      <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Opacity" Value="0.6" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="16,0,0,0" />
+    </Style>
+  </UserControl.Styles>
+  <Panel>
+    <ScrollViewer x:Name="ReportScroller" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding IsReportShown}">
+      <StackPanel MaxWidth="760" Margin="24,28,24,32" Spacing="12">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" VerticalAlignment="Top" Content="Edit budget"
+                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).EditBudgetCommand}"
+                  ToolTip.Tip="Change this budget in the wizard" />
+          <StackPanel Spacing="2">
+            <TextBlock Classes="pageTitle" Text="{Binding Name}" />
+            <TextBlock Classes="subtitle" Text="{Binding Household}" />
+            <TextBlock Classes="subtitle" Text="{Binding Starts}" />
+          </StackPanel>
+        </DockPanel>
+        <Border Classes="headline" Margin="0,8,0,0">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="figureLabel" Text="{Binding Report.LeftOverLabel}" />
+            <TextBlock Text="{Binding Report.LeftOver}" FontSize="40" FontWeight="Bold" />
+            <WrapPanel Margin="0,12,0,0" ItemSpacing="8" LineSpacing="8">
+              <Border Classes="figure">
+                <StackPanel>
+                  <TextBlock Text="{Binding Report.TakeHomePay}" FontSize="16" FontWeight="SemiBold" />
+                  <TextBlock Classes="figureLabel" Text="Take-home pay" />
+                </StackPanel>
+              </Border>
+              <Border Classes="figure">
+                <StackPanel>
+                  <TextBlock Text="{Binding Report.Expenses}" FontSize="16" FontWeight="SemiBold" />
+                  <TextBlock Classes="figureLabel" Text="Expenses" />
+                </StackPanel>
+              </Border>
+              <Border Classes="figure">
+                <StackPanel>
+                  <TextBlock Text="{Binding Report.SavedFromPay}" FontSize="16" FontWeight="SemiBold" />
+                  <TextBlock Classes="figureLabel" Text="Saved from pay" />
+                </StackPanel>
+              </Border>
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+        <TextBlock Classes="note" Text="{Binding Report.TightestMonth}" IsVisible="{Binding Report.IsTightestMonthShown}" />
+        <Button Classes="group" Command="{Binding ShowDetailsCommand}" CommandParameter="{x:Static vm:BudgetGroup.Income}"
+                AutomationProperties.Name="Income" ToolTip.Tip="See the income line by line">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Classes="chevron" Text="&#xE76C;" />
+            <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+              <TextBlock Classes="groupTotal" Text="{Binding Report.TakeHomePay}" />
+              <TextBlock Classes="note" Text="take-home a month" HorizontalAlignment="Right" />
+            </StackPanel>
+            <StackPanel Spacing="2">
+              <TextBlock Classes="groupName" Text="Income" />
+              <TextBlock Classes="note" Text="{Binding Report.IncomeNote}" />
+            </StackPanel>
+          </DockPanel>
+        </Button>
+        <Button Classes="group" Command="{Binding ShowDetailsCommand}" CommandParameter="{x:Static vm:BudgetGroup.Fixed}"
+                AutomationProperties.Name="Fixed expenses" ToolTip.Tip="See the fixed expenses line by line">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Classes="chevron" Text="&#xE76C;" />
+            <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+              <TextBlock Classes="groupTotal" Text="{Binding Report.FixedTotal}" />
+              <TextBlock Classes="note" Text="a month" HorizontalAlignment="Right" />
+            </StackPanel>
+            <StackPanel Spacing="2">
+              <TextBlock Classes="groupName" Text="Fixed expenses" />
+              <TextBlock Classes="note" Text="{Binding Report.FixedNote}" />
+            </StackPanel>
+          </DockPanel>
+        </Button>
+        <Button Classes="group" Command="{Binding ShowDetailsCommand}" CommandParameter="{x:Static vm:BudgetGroup.Variable}"
+                AutomationProperties.Name="Variable expenses" ToolTip.Tip="See the variable expenses line by line">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Classes="chevron" Text="&#xE76C;" />
+            <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+              <TextBlock Classes="groupTotal" Text="{Binding Report.VariableTotal}" />
+              <TextBlock Classes="note" Text="a month" HorizontalAlignment="Right" />
+            </StackPanel>
+            <StackPanel Spacing="2">
+              <TextBlock Classes="groupName" Text="Variable expenses" />
+              <TextBlock Classes="note" Text="{Binding Report.VariableNote}" />
+            </StackPanel>
+          </DockPanel>
+        </Button>
+        <Button HorizontalAlignment="Center" Margin="0,4,0,0" Content="See every line"
+                Command="{Binding ShowDetailsCommand}" CommandParameter="{x:Static vm:BudgetGroup.Income}" />
+      </StackPanel>
+    </ScrollViewer>
+    <ScrollViewer x:Name="DetailsScroller" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding IsDetailsShown}">
+      <StackPanel x:Name="DetailsContent" MaxWidth="760" Margin="24,28,24,32" Spacing="4">
+        <Button HorizontalAlignment="Left" Classes="back" Command="{Binding ShowReportCommand}"
+                AutomationProperties.Name="Back to the budget" ToolTip.Tip="Back to the budget" Margin="-8,0,0,8">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="&#xE72B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12"
+                       VerticalAlignment="Center" />
+            <TextBlock Text="Budget" />
+          </StackPanel>
+        </Button>
+        <DockPanel>
+          <Button DockPanel.Dock="Right" VerticalAlignment="Top" Content="Edit budget"
+                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).EditBudgetCommand}"
+                  ToolTip.Tip="Change this budget in the wizard" />
+          <TextBlock Classes="pageTitle" Text="Every line" />
+        </DockPanel>
+        <TextBlock Classes="subtitle" Text="{Binding Name}" Margin="0,0,0,16" />
+        <views:SummaryView x:Name="Details" DataContext="{Binding Summary}" />
+      </StackPanel>
+    </ScrollViewer>
+  </Panel>
 </UserControl>

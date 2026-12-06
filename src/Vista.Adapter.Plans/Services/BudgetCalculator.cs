@@ -32,6 +32,12 @@ internal sealed class BudgetCalculator : IBudgetCalculator
         decimal deducted = income.Deductions.Sum(deduction => Taken(deduction, income))
             + income.FixedDeductions.Sum(deduction => Yearly(deduction.Amount, deduction.Frequency));
         decimal takeHomePay = grossPay - deducted;
+        decimal savedFromPay = income.Deductions
+            .Where(deduction => deduction.Kind == DeductionKind.Savings)
+            .Sum(deduction => Taken(deduction, income))
+            + income.FixedDeductions
+                .Where(deduction => deduction.Kind == DeductionKind.Savings)
+                .Sum(deduction => Yearly(deduction.Amount, deduction.Frequency));
         BudgetLine housing = budget.Housing.Payment;
         decimal housingCost = Yearly(housing);
         decimal fixedTotal = housingCost + budget.FixedExpenses.Sum(Yearly);
@@ -55,6 +61,7 @@ internal sealed class BudgetCalculator : IBudgetCalculator
             ],
             TakeHomePay = Amount(takeHomePay),
             TakeHomeShareOfGrossPay = ShareOf(takeHomePay, grossPay),
+            SavedFromPay = Amount(savedFromPay),
             Housing = Line(housing, expenseTotal),
             FixedExpenses = Lines(budget.FixedExpenses, expenseTotal),
             FixedTotal = Amount(fixedTotal),

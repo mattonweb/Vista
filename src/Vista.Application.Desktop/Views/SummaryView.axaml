@@ -88,7 +88,7 @@
       <TextBlock Grid.Column="2" Classes="columnHead centered" Text="Yearly" />
       <TextBlock Grid.Column="3" Classes="columnHead centered" Text="Share" />
     </Grid>
-    <Border Classes="card">
+    <Border x:Name="IncomeCard" Classes="card">
       <StackPanel>
         <Grid ColumnDefinitions="*,140,140,90">
           <TextBlock Classes="section" Text="Income" />
@@ -97,7 +97,7 @@
         <ItemsControl ItemsSource="{Binding IncomeRows}" AutomationProperties.Name="Income" />
       </StackPanel>
     </Border>
-    <Border Classes="card">
+    <Border x:Name="FixedCard" Classes="card">
       <StackPanel>
         <Grid ColumnDefinitions="*,140,140,90">
           <TextBlock Classes="section" Text="Fixed expenses" />
@@ -106,7 +106,7 @@
         <ItemsControl ItemsSource="{Binding FixedRows}" AutomationProperties.Name="Fixed expenses" />
       </StackPanel>
     </Border>
-    <Border Classes="card">
+    <Border x:Name="VariableCard" Classes="card">
       <StackPanel>
         <Grid ColumnDefinitions="*,140,140,90">
           <TextBlock Classes="section" Text="Variable expenses" />

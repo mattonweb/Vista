@@ -54,11 +54,11 @@ internal sealed class SummaryViewModel
         ];
         this.Headline = string.Create(
             Dollars,
-            $"Take-home pay {Format(summary.TakeHomePay.Monthly)} · Expenses {Format(summary.ExpenseTotal.Monthly)} · {(isShort ? "Short" : "Left over")} {Format(summary.Difference.Monthly)} a month");
+            $"Take-home pay {Formats.Money(summary.TakeHomePay.Monthly)} · Expenses {Formats.Money(summary.ExpenseTotal.Monthly)} · {(isShort ? "Short" : "Left over")} {Formats.Money(summary.Difference.Monthly)} a month");
         this.HousingShare = HousingShareText(summary.HousingShareOfGrossPay);
         this.IsShort = isShort;
         this.MonthRows = [.. summary.Months.Select(month => MonthRowFor(month, month == summary.TightestMonth))];
-        this.TightestMonth = TightestMonthText(summary.TightestMonth);
+        this.TightestMonth = Formats.TightestMonth(summary.TightestMonth);
         this.IsMonthByMonthShown = summary.HasDueMonths;
     }
 
@@ -122,26 +122,6 @@ internal sealed class SummaryViewModel
     #region Private Methods
 
     /// <summary>
-    /// Formats money as US dollars and cents.
-    /// </summary>
-    /// <param name="money">The money.</param>
-    /// <returns>The text, such as $1,234.56 or -$12.00.</returns>
-    private static string Format(Money money)
-    {
-        return money.Dollars.ToString("C2", Dollars);
-    }
-
-    /// <summary>
-    /// Formats a share as a percentage to a tenth.
-    /// </summary>
-    /// <param name="share">The share; <see langword="null"/> for none.</param>
-    /// <returns>The text, such as 12.5%, or an empty string.</returns>
-    private static string Format(Percentage? share)
-    {
-        return share is null ? string.Empty : string.Create(Dollars, $"{share.Value.Percent:0.0}%");
-    }
-
-    /// <summary>
     /// Gets a row for an amount.
     /// </summary>
     /// <param name="label">The row's label.</param>
@@ -154,9 +134,9 @@ internal sealed class SummaryViewModel
         return new SummaryRow
         {
             Label = label,
-            Monthly = Format(amount.Monthly),
-            Yearly = Format(amount.Yearly),
-            Share = Format(share),
+            Monthly = Formats.Money(amount.Monthly),
+            Yearly = Formats.Money(amount.Yearly),
+            Share = Formats.Share(share),
             IsTotal = isTotal,
         };
     }
@@ -187,16 +167,6 @@ internal sealed class SummaryViewModel
     }
 
     /// <summary>
-    /// Formats a month as its name and year.
-    /// </summary>
-    /// <param name="month">The month.</param>
-    /// <returns>The text, such as March 2027.</returns>
-    private static string MonthName(BudgetMonth month)
-    {
-        return new DateOnly(month.Year, month.Month, 1).ToString("MMMM yyyy", Dollars);
-    }
-
-    /// <summary>
     /// Gets a row for one month of the month-by-month view.
     /// </summary>
     /// <param name="month">The month's summary.</param>
@@ -206,25 +176,12 @@ internal sealed class SummaryViewModel
     {
         return new MonthRow
         {
-            Month = MonthName(month.Month),
-            TakeHomePay = Format(month.TakeHomePay),
-            Expenses = Format(month.Expenses),
-            Difference = Format(month.Difference),
+            Month = Formats.MonthName(month.Month),
+            TakeHomePay = Formats.Money(month.TakeHomePay),
+            Expenses = Formats.Money(month.Expenses),
+            Difference = Formats.Money(month.Difference),
             IsTightest = isTightest,
         };
-    }
-
-    /// <summary>
-    /// Gets the sentence that names the month with the least left over.
-    /// </summary>
-    /// <param name="month">The month.</param>
-    /// <returns>The sentence.</returns>
-    private static string TightestMonthText(MonthSummary month)
-    {
-        Money difference = month.Difference;
-        return difference.Dollars < 0m
-            ? string.Create(Dollars, $"{MonthName(month.Month)} is the tightest month: short {Format(new Money(-difference.Dollars))}.")
-            : string.Create(Dollars, $"{MonthName(month.Month)} is the tightest month, with {Format(difference)} left over.");
     }
 
     /// <summary>

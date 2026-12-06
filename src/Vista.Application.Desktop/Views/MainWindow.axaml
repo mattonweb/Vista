@@ -34,6 +34,7 @@
           <SolidColorBrush x:Key="VistaCardBackground" Color="#FFFFFF" />
           <SolidColorBrush x:Key="VistaCardBorder" Color="#E3E3E3" />
           <SolidColorBrush x:Key="VistaMenuSeparator" Color="#E5E5E5" />
+          <SolidColorBrush x:Key="VistaRailSelectedBackground" Color="#0F000000" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
           <SolidColorBrush x:Key="VistaChromeBackground" Color="#202020" />
@@ -47,6 +48,7 @@
           <SolidColorBrush x:Key="VistaCardBackground" Color="#262626" />
           <SolidColorBrush x:Key="VistaCardBorder" Color="#333333" />
           <SolidColorBrush x:Key="VistaMenuSeparator" Color="#3A3A3A" />
+          <SolidColorBrush x:Key="VistaRailSelectedBackground" Color="#0FFFFFFF" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
       <SolidColorBrush x:Key="VistaCloseHoverBackground" Color="#C42B1C" />
@@ -107,6 +109,29 @@
     <Style Selector="Grid#TitleBar.inactive Button.toolbar">
       <Setter Property="Foreground" Value="{DynamicResource VistaChromeInactiveForeground}" />
     </Style>
+    <!--
+      The navigation rail's destinations, as Windows 11's navigation view marks them: the open one has a light
+      background and a short accent bar at its left edge.
+    -->
+    <Style Selector="Button.rail">
+      <Setter Property="Width" Value="68" />
+      <Setter Property="Height" Value="60" />
+      <Setter Property="Padding" Value="6" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.rail.selected">
+      <Setter Property="Background" Value="{DynamicResource VistaRailSelectedBackground}" />
+    </Style>
+    <Style Selector="Button.rail Border.pill">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Button.rail.selected Border.pill">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
     <!-- Menu dividers as Windows 11 draws them: one light hairline across the menu, not Fluent's darker inset rule. -->
     <Style Selector="MenuFlyoutPresenter Separator">
       <Setter Property="Height" Value="1" />
@@ -164,6 +189,25 @@
         <SelectableTextBlock Text="{Binding Notice}" TextWrapping="Wrap" VerticalAlignment="Center"
                              Margin="0,0,12,0" />
       </DockPanel>
+    </Border>
+    <!-- The navigation rail, once a plan is open. Later phases add their destinations below Budget. -->
+    <Border DockPanel.Dock="Left" Padding="10,8" IsVisible="{Binding IsBudgetShown}"
+            Background="{DynamicResource VistaChromeBackground}">
+      <StackPanel Spacing="4">
+        <Button Classes="rail selected" Command="{Binding Budget.ShowReportCommand, FallbackValue={x:Null}}"
+                AutomationProperties.Name="Budget" ToolTip.Tip="The budget">
+          <Grid>
+            <Border Classes="pill" Width="3" Height="16" CornerRadius="2" Margin="-6,0,0,0"
+                    HorizontalAlignment="Left" VerticalAlignment="Center"
+                    Background="{DynamicResource AccentButtonBackground}" />
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+              <!-- Three rising bars: a budget. -->
+              <PathIcon Width="16" Height="16" Data="M2,10 H5 V16 H2 Z M6.5,6 H9.5 V16 H6.5 Z M11,2 H14 V16 H11 Z" />
+              <TextBlock Text="Budget" FontSize="12" HorizontalAlignment="Center" />
+            </StackPanel>
+          </Grid>
+        </Button>
+      </StackPanel>
     </Border>
     <Panel>
       <views:StartView IsVisible="{Binding IsStartShown}" />

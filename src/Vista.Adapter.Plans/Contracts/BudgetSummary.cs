@@ -29,6 +29,12 @@ public sealed record BudgetSummary
     required public Percentage? TakeHomeShareOfGrossPay { get; init; }
 
     /// <summary>
+    /// Gets what is set aside from pay as savings: every deduction of the savings kind, such as a 401(k), whether a
+    /// share of pay or a set amount.
+    /// </summary>
+    required public BudgetAmount SavedFromPay { get; init; }
+
+    /// <summary>
     /// Gets the housing payment.
     /// </summary>
     required public SummaryLine Housing { get; init; }

@@ -4,13 +4,15 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Vista.Adapter.Plans.Contracts;
 
 /// <summary>
-/// The open plan, as the budget page shows it: its name, who it is for, when its budget starts, and the budget's
-/// summary.
+/// The open plan, as the budget page shows it: its name, who it is for and when its budget starts, over a short report
+/// of the budget. The report's cards open the details, which give the budget line by line.
 /// </summary>
-internal sealed class BudgetViewModel
+internal sealed partial class BudgetViewModel : ObservableObject
 {
     #region Constructors
 
@@ -27,6 +29,7 @@ internal sealed class BudgetViewModel
         this.Plan = plan;
         this.Location = path;
         this.Summary = new SummaryViewModel(summary);
+        this.Report = new ReportViewModel(summary);
         this.Name = Path.GetFileNameWithoutExtension(path.Value);
         this.Household = string.Join(", ", plan.Household.People.Select(person => person.Name.Value));
         BudgetMonth starts = plan.Budget.Starts;
@@ -68,5 +71,52 @@ internal sealed class BudgetViewModel
     /// </summary>
     public SummaryViewModel Summary { get; }
 
+    /// <summary>
+    /// Gets the budget summed up as a short report.
+    /// </summary>
+    public ReportViewModel Report { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the details are shown in place of the report.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsReportShown))]
+    public partial bool IsDetailsShown { get; private set; }
+
+    /// <summary>
+    /// Gets a value indicating whether the report is shown.
+    /// </summary>
+    public bool IsReportShown => !this.IsDetailsShown;
+
+    /// <summary>
+    /// Gets the group the details were opened at.
+    /// </summary>
+    [ObservableProperty]
+    public partial BudgetGroup DetailsGroup { get; private set; }
+
     #endregion Properties
+
+    #region Private Methods
+
+    /// <summary>
+    /// Shows the details, opened at a group.
+    /// </summary>
+    /// <param name="group">The group.</param>
+    [RelayCommand]
+    private void ShowDetails(BudgetGroup group)
+    {
+        this.DetailsGroup = group;
+        this.IsDetailsShown = true;
+    }
+
+    /// <summary>
+    /// Shows the report in place of the details.
+    /// </summary>
+    [RelayCommand]
+    private void ShowReport()
+    {
+        this.IsDetailsShown = false;
+    }
+
+    #endregion Private Methods
 }

@@ -7,12 +7,14 @@ Vista plans forward; it does not track what was actually spent.
 
 Phase 1 is one monthly budget for a working household that rents. On first launch, a six-step wizard asks who the
 plan is for, then walks through paychecks and deductions, rent, fixed expenses and variable expenses, each starting
-from a typical US figure the person can change, and ends with a summary: take-home pay, every expense, and what is
-left over each month and each year. Deductions from pay can be a percentage or a set amount, such as a health
-insurance premium; a percentage can come from everyone's pay or from one earner's, such as that person's own 401(k).
-Every line shows its share of gross pay or of all expenses. A bill paid quarterly, twice a year or yearly can be
-given the month it is due; the summary then shows the first twelve months one by one, with each bill in the months
-it lands in, and names the tightest month. Planning for a home you own arrives in a later phase.
+from a typical US figure the person can change, and ends with a review of every line. The budget page then sums the
+budget up as a short report: what is left over each month, beside take-home pay, expenses and what is saved from
+pay, and a card each for income, fixed expenses and variable expenses with its total. A card opens the details,
+which give every line as a month's and a year's worth. Deductions from pay can be a percentage or a set amount, such
+as a health insurance premium; a percentage can come from everyone's pay or from one earner's, such as that person's
+own 401(k). Every line shows its share of gross pay or of all expenses. A bill paid quarterly, twice a year or
+yearly can be given the month it is due; the details then show the first twelve months one by one, with each bill in
+the months it lands in, and name the tightest month. Planning for a home you own arrives in a later phase.
 
 Vista keeps a plan in a file of its own (a `.vista` file) wherever the person saves it. It keeps no other copy.
 
@@ -29,7 +31,7 @@ dotnet run --project src/Vista.Application.Desktop
 ## Layout
 
 - `src/Vista.Adapter.Plans` — the plan: its model, the starting figures, the budget math, and the plan file.
-- `src/Vista.Application.Desktop` — the window, the wizard and the budget page.
+- `src/Vista.Application.Desktop` — the window and its navigation rail, the wizard, and the budget page with its details.
 - `src/Vista.Test.Unit` — the unit tests.
 - `CLAUDE.md` — the working agreement for AI coding sessions in this repository.
 - `src/.editorconfig` — the house C# style, a verbatim copy of the one in [Signalbox](https://github.com/mattonweb/Signalbox).

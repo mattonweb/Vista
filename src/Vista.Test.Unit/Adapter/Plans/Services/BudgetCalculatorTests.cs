@@ -234,6 +234,32 @@ public sealed class BudgetCalculatorTests
     }
 
     /// <summary>
+    /// Unit test to verify that what is saved from pay counts savings deductions and not taxes.
+    /// </summary>
+    [TestMethod]
+    public void Summarize_SavingsAndTax_CountsOnlySavingsAsSaved()
+    {
+        // Arrange (Given)
+        FixedDeduction savings = new FixedDeduction
+        {
+            Name = new LineName("Savings"),
+            Kind = DeductionKind.Savings,
+            Amount = new Money(100m),
+            Frequency = PaymentFrequency.Monthly,
+        };
+        Budget budget = WithFixedDeduction(Sample(), savings);
+
+        // Act (When)
+        BudgetSummary summary = this._calculator!.Summarize(budget);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            new Money(100m),
+            summary.SavedFromPay.Monthly,
+            "Only the $100 set aside should count as saved; the 10 percent income tax should not.");
+    }
+
+    /// <summary>
     /// Unit test to verify that each expense and each group of expenses is given as a share of every expense.
     /// </summary>
     [TestMethod]
