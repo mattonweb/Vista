@@ -13,7 +13,7 @@ public sealed record BudgetSummary
     required public BudgetAmount GrossPay { get; init; }
 
     /// <summary>
-    /// Gets each deduction's amount, in the budget's order.
+    /// Gets each deduction's amount: the percentage deductions, then the fixed ones, each in the budget's order.
     /// </summary>
     required public ImmutableArray<SummaryLine> Deductions { get; init; }
 
@@ -21,6 +21,12 @@ public sealed record BudgetSummary
     /// Gets gross pay less every deduction.
     /// </summary>
     required public BudgetAmount TakeHomePay { get; init; }
+
+    /// <summary>
+    /// Gets take-home pay as a share of gross pay, to a tenth of a percent; <see langword="null"/> when there is no
+    /// gross pay, or the deductions take all of it.
+    /// </summary>
+    required public Percentage? TakeHomeShareOfGrossPay { get; init; }
 
     /// <summary>
     /// Gets the housing payment.
@@ -38,6 +44,12 @@ public sealed record BudgetSummary
     required public BudgetAmount FixedTotal { get; init; }
 
     /// <summary>
+    /// Gets the fixed expenses' total as a share of all expenses, to a tenth of a percent; <see langword="null"/> when
+    /// there are no expenses.
+    /// </summary>
+    required public Percentage? FixedShareOfExpenses { get; init; }
+
+    /// <summary>
     /// Gets the variable expenses, in the budget's order.
     /// </summary>
     required public ImmutableArray<SummaryLine> VariableExpenses { get; init; }
@@ -46,6 +58,12 @@ public sealed record BudgetSummary
     /// Gets the variable expenses' total.
     /// </summary>
     required public BudgetAmount VariableTotal { get; init; }
+
+    /// <summary>
+    /// Gets the variable expenses' total as a share of all expenses, to a tenth of a percent; <see langword="null"/>
+    /// when there are no expenses.
+    /// </summary>
+    required public Percentage? VariableShareOfExpenses { get; init; }
 
     /// <summary>
     /// Gets every expense: the fixed total and the variable total.

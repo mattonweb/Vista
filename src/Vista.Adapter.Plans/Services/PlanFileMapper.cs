@@ -40,6 +40,7 @@ internal static class PlanFileMapper
                     .ToString(MonthFormat, CultureInfo.InvariantCulture),
                 Paychecks = [.. income.Paychecks.Select(ToEntry)],
                 Deductions = [.. income.Deductions.Select(ToEntry)],
+                FixedDeductions = [.. income.FixedDeductions.Select(ToEntry)],
                 Housing = new HousingEntry { Kind = budget.Housing.Kind, Payment = ToEntry(budget.Housing.Payment) },
                 FixedExpenses = [.. budget.FixedExpenses.Select(ToEntry)],
                 VariableExpenses = [.. budget.VariableExpenses.Select(ToEntry)],
@@ -71,6 +72,7 @@ internal static class PlanFileMapper
                 {
                     Paychecks = Present(budget.Paychecks).Select(ToPaycheck).ToImmutableArray(),
                     Deductions = Present(budget.Deductions).Select(ToDeduction).ToImmutableArray(),
+                    FixedDeductions = Optional(budget.FixedDeductions).Select(ToFixedDeduction).ToImmutableArray(),
                 },
                 Housing = new Housing { Kind = budget.Housing.Kind, Payment = ToLine(budget.Housing.Payment) },
                 FixedExpenses = Present(budget.FixedExpenses).Select(ToLine).ToImmutableArray(),
@@ -98,6 +100,18 @@ internal static class PlanFileMapper
         }
 
         return entries;
+    }
+
+    /// <summary>
+    /// Gets a list a later version of the format added, reading one the file left out as empty: the file was written
+    /// before the list existed.
+    /// </summary>
+    /// <typeparam name="T">The list's entry type.</typeparam>
+    /// <param name="entries">The list, as the file holds it.</param>
+    /// <returns>The same list, or an empty one.</returns>
+    private static ImmutableArray<T> Optional<T>(ImmutableArray<T> entries)
+    {
+        return entries.IsDefault ? [] : entries;
     }
 
     /// <summary>
@@ -137,6 +151,22 @@ internal static class PlanFileMapper
             Name = deduction.Name.Value,
             Kind = deduction.Kind,
             Rate = deduction.Rate.Percent,
+        };
+    }
+
+    /// <summary>
+    /// Gets a fixed deduction in the file's shape.
+    /// </summary>
+    /// <param name="deduction">The deduction.</param>
+    /// <returns>The entry.</returns>
+    private static FixedDeductionEntry ToEntry(FixedDeduction deduction)
+    {
+        return new FixedDeductionEntry
+        {
+            Name = deduction.Name.Value,
+            Kind = deduction.Kind,
+            Amount = deduction.Amount.Dollars,
+            Frequency = deduction.Frequency,
         };
     }
 
@@ -195,6 +225,23 @@ internal static class PlanFileMapper
             Name = new LineName(entry.Name),
             Kind = Known(entry.Kind),
             Rate = new Percentage(entry.Rate),
+        };
+    }
+
+    /// <summary>
+    /// Gets the fixed deduction a file entry holds.
+    /// </summary>
+    /// <param name="entry">The entry.</param>
+    /// <returns>The deduction.</returns>
+    private static FixedDeduction ToFixedDeduction(FixedDeductionEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return new FixedDeduction
+        {
+            Name = new LineName(entry.Name),
+            Kind = Known(entry.Kind),
+            Amount = new Money(entry.Amount),
+            Frequency = Known(entry.Frequency),
         };
     }
 

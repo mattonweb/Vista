@@ -36,7 +36,8 @@ internal static class Choices
     /// </summary>
     public static IReadOnlyList<Choice<DeductionKind>> DeductionKinds { get; } = ImmutableArray.Create(
         new Choice<DeductionKind>(DeductionKind.Tax, "Tax"),
-        new Choice<DeductionKind>(DeductionKind.Savings, "Savings"));
+        new Choice<DeductionKind>(DeductionKind.Savings, "Savings"),
+        new Choice<DeductionKind>(DeductionKind.Benefit, "Benefit"));
 
     /// <summary>
     /// Gets the entry for a frequency.

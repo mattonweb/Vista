@@ -18,6 +18,18 @@ internal sealed class StarterBudgets : IStarterBudgets
     /// </summary>
     private const decimal GrossPayEveryTwoWeeks = 2400m;
 
+    /// <summary>
+    /// The worker's share of a health insurance premium for single coverage, every two weeks: about $1,370 a year,
+    /// near the Kaiser Family Foundation's Employer Health Benefits Survey average.
+    /// </summary>
+    private const decimal SingleCoverageEveryTwoWeeks = 53m;
+
+    /// <summary>
+    /// The worker's share of a health insurance premium for family coverage, every two weeks: about $6,300 a year,
+    /// near the same survey's average.
+    /// </summary>
+    private const decimal FamilyCoverageEveryTwoWeeks = 242m;
+
     #region Public Methods
 
     /// <inheritdoc/>
@@ -31,6 +43,7 @@ internal sealed class StarterBudgets : IStarterBudgets
             {
                 Paychecks = [.. household.People.Where(IsAdult).Select(Paycheck)],
                 Deductions = Deductions(),
+                FixedDeductions = [HealthInsurance(household)],
             },
             Housing = new Housing
             {
@@ -99,6 +112,25 @@ internal sealed class StarterBudgets : IStarterBudgets
     }
 
     /// <summary>
+    /// Gets the starting health insurance premium taken from pay: single coverage for a household of one, family
+    /// coverage for a household with a spouse or children. It comes out of every paycheck, so it starts at the
+    /// starting paycheck's frequency.
+    /// </summary>
+    /// <param name="household">The household.</param>
+    /// <returns>The deduction.</returns>
+    private static FixedDeduction HealthInsurance(Household household)
+    {
+        bool single = household.People.All(person => person.Role == HouseholdRole.Self);
+        return new FixedDeduction
+        {
+            Name = new LineName("Health insurance"),
+            Kind = DeductionKind.Benefit,
+            Amount = new Money(single ? SingleCoverageEveryTwoWeeks : FamilyCoverageEveryTwoWeeks),
+            Frequency = PaymentFrequency.EveryTwoWeeks,
+        };
+    }
+
+    /// <summary>
     /// Gets a renter's starting fixed expenses, apart from rent. Lines many renters do not have start at zero, so the
     /// wizard shows them and the person enters their own.
     /// </summary>
@@ -141,6 +173,20 @@ internal sealed class StarterBudgets : IStarterBudgets
             Line("Fuel", 150m, PaymentFrequency.Monthly),
             Line("Clothing", 80m, PaymentFrequency.Monthly),
             Line("Personal care", 50m, PaymentFrequency.Monthly),
+
+            // Copays, prescriptions and what insurance does not cover. The Centers for Medicare and Medicaid Services
+            // put out-of-pocket health spending near $1,400 a person a year; a young, healthy adult spends less.
+            Line("Medical (out of pocket)", 50m, PaymentFrequency.Monthly),
+
+            // Below the Bureau of Labor Statistics' household average for entertainment, which includes pets and
+            // hobbies a renter starting out may not have.
+            Line("Entertainment", 100m, PaymentFrequency.Monthly),
+
+            // Birthdays and holidays as one yearly sum, near the National Retail Federation's holiday gift surveys.
+            Line("Gifts", 600m, PaymentFrequency.Yearly),
+
+            // A personal choice, so it starts at zero for the person to enter their own.
+            Line("Giving", 0m, PaymentFrequency.Monthly),
             Line("Miscellaneous", 150m, PaymentFrequency.Monthly),
         ];
     }

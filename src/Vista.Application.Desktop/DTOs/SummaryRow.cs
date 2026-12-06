@@ -1,7 +1,7 @@
 namespace Vista.Application.Desktop.DTOs;
 
 /// <summary>
-/// One row of a budget's summary as the screen shows it: a label, a month's and a year's worth, formatted.
+/// One row of a budget's summary as the screen shows it: a label, a month's and a year's worth, and a share, formatted.
 /// </summary>
 internal sealed record SummaryRow
 {
@@ -19,6 +19,12 @@ internal sealed record SummaryRow
     /// Gets a year's worth, formatted as dollars.
     /// </summary>
     required public string Yearly { get; init; }
+
+    /// <summary>
+    /// Gets the row's share of what its section is measured against, formatted as a percentage; an empty string when
+    /// the row has none.
+    /// </summary>
+    required public string Share { get; init; }
 
     /// <summary>
     /// Gets a value indicating whether the row is a total, which the screen sets in bold above a rule.

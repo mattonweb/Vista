@@ -189,6 +189,42 @@
                            TextWrapping="Wrap" Opacity="0.7" Margin="0,10,0,0" />
               </StackPanel>
             </Border>
+            <Border Classes="card">
+              <StackPanel x:DataType="vm:IncomeStepViewModel">
+                <TextBlock Classes="section" Text="Set amounts from pay" />
+                <Grid ColumnDefinitions="*,120,170,130,Auto" ColumnSpacing="8">
+                  <TextBlock Classes="columnHead" Text="Deduction" />
+                  <TextBlock Grid.Column="1" Classes="columnHead" Text="Amount" />
+                  <TextBlock Grid.Column="2" Classes="columnHead" Text="How often" />
+                  <TextBlock Grid.Column="3" Classes="columnHead" Text="Kind" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding FixedDeductions.Items}" AutomationProperties.Name="Set amounts from pay">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FixedDeductionRowViewModel">
+                      <Grid ColumnDefinitions="*,120,170,130,Auto" ColumnSpacing="8" Margin="0,3">
+                        <TextBox Text="{Binding Name}" PlaceholderText="Deduction" AutomationProperties.Name="Deduction" />
+                        <NumericUpDown Grid.Column="1" Value="{Binding Amount}" FormatString="N2"
+                                       AutomationProperties.Name="Amount" />
+                        <ComboBox Grid.Column="2" HorizontalAlignment="Stretch"
+                                  ItemsSource="{x:Static vm:Choices.Frequencies}" SelectedItem="{Binding Frequency}"
+                                  AutomationProperties.Name="How often" />
+                        <ComboBox Grid.Column="3" HorizontalAlignment="Stretch"
+                                  ItemsSource="{x:Static vm:Choices.DeductionKinds}" SelectedItem="{Binding Kind}"
+                                  AutomationProperties.Name="Kind" />
+                        <Button Grid.Column="4" Classes="remove" ToolTip.Tip="Remove" AutomationProperties.Name="Remove"
+                                Command="{Binding $parent[ItemsControl].((vm:IncomeStepViewModel)DataContext).RemoveFixedDeductionCommand}"
+                                CommandParameter="{Binding}">
+                          <TextBlock Text="&#xE711;" />
+                        </Button>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Classes="add" Content="Add a set amount" Command="{Binding AddFixedDeductionCommand}" />
+                <TextBlock Text="Premiums for health, dental or vision insurance come out of each paycheck as a set amount. Copy them from your pay stub."
+                           TextWrapping="Wrap" Opacity="0.7" Margin="0,10,0,0" />
+              </StackPanel>
+            </Border>
           </StackPanel>
         </Panel>
 

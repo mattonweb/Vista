@@ -56,7 +56,9 @@ ones into the files.
   Markpad pins, re-checked on NuGet on 2026-12-06 as the latest stable.
 - **Where the data is stored: a plan file** (Matt, 2026-12-06). One plan is one JSON document, extension `.vista`,
   written with System.Text.Json (part of .NET 10, no package) by `Vista.Adapter.Plans`. The file carries a `format`
-  number, now **1**; Vista refuses a file with a higher number rather than misread it. The person chooses where the
+  number, now **1**; Vista refuses a file with a higher number rather than misread it. A field added to format 1 after
+files were first written is optional when read (`fixedDeductions`, 2026-12-06), so every earlier format 1 file still
+opens; a change an older file cannot be read under raises the number. The person chooses where the
   file goes in the Save dialog; Vista keeps no copy and no list of recent files. A person's own plan never belongs
   in this repository, and `.gitignore` ignores `*.vista` as a guard. No import or export format is chosen.
 - **Pin every dependency to one exact version**, and keep a table of them here (package, version, used by), as

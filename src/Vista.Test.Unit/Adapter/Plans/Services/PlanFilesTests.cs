@@ -2,6 +2,7 @@ namespace Vista.Test.Unit.Adapter.Plans.Services;
 
 using System;
 using System.IO.Abstractions.TestingHelpers;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Vista.Adapter.Plans.Contracts;
@@ -72,6 +73,10 @@ public sealed class PlanFilesTests
             plan.Budget.Income.Deductions[0],
             opening.Plan.Budget.Income.Deductions[0],
             "The deduction should read back as saved.");
+        Assert.AreEqual(
+            plan.Budget.Income.FixedDeductions[0],
+            opening.Plan.Budget.Income.FixedDeductions[0],
+            "The set-amount deduction should read back as saved.");
     }
 
     /// <summary>
@@ -165,6 +170,40 @@ public sealed class PlanFilesTests
     }
 
     /// <summary>
+    /// Unit test to verify that a format 1 file written before set-amount deductions existed still opens, with none.
+    /// </summary>
+    [TestMethod]
+    public async Task OpenAsync_FileWithoutFixedDeductions_OpensWithNone()
+    {
+        // Arrange (Given)
+        await this._files!.SaveAsync(Location, Sample());
+        string text = await this._fileSystem!.File.ReadAllTextAsync(Location.Value);
+        string older = Regex.Replace(
+            text,
+            "\"fixedDeductions\": \\[[^\\]]*\\],",
+            string.Empty,
+            RegexOptions.None,
+            TimeSpan.FromSeconds(1));
+        await this._fileSystem.File.WriteAllTextAsync(Location.Value, older);
+
+        // Act (When)
+        PlanOpening opening = await this._files.OpenAsync(Location);
+
+        // Assert (Then)
+        Assert.DoesNotContain(
+            "fixedDeductions",
+            older,
+            "The test file should leave out the set-amount deductions, as an older file does.");
+        Assert.AreEqual(
+            PlanOpenStatus.Opened,
+            opening.Status,
+            "A format 1 file without set-amount deductions should still open.");
+        Assert.IsEmpty(
+            opening.Plan!.Budget.Income.FixedDeductions,
+            "A file without set-amount deductions should open with none.");
+    }
+
+    /// <summary>
     /// Unit test to verify that a file whose values a plan cannot hold reads as not a plan.
     /// </summary>
     [TestMethod]
@@ -236,6 +275,16 @@ public sealed class PlanFilesTests
                             Name = new LineName("Income tax"),
                             Kind = DeductionKind.Tax,
                             Rate = new Percentage(10m),
+                        },
+                    ],
+                    FixedDeductions =
+                    [
+                        new FixedDeduction
+                        {
+                            Name = new LineName("Health insurance"),
+                            Kind = DeductionKind.Benefit,
+                            Amount = new Money(60m),
+                            Frequency = PaymentFrequency.EveryTwoWeeks,
                         },
                     ],
                 },

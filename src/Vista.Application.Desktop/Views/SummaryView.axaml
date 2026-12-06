@@ -6,8 +6,8 @@
              x:DataType="vm:SummaryViewModel">
   <!--
     A budget's summary, laid out as a monthly budget spreadsheet: a section each for income, fixed expenses and
-    variable expenses, each row a month's and a year's worth, then the bottom line. The wizard's review and the budget
-    page both show it.
+    variable expenses, each row a month's and a year's worth and its share, then the bottom line. A section's heading
+    says what its shares are measured against. The wizard's review and the budget page both show it.
   -->
   <UserControl.Styles>
     <Style Selector="Border.card">
@@ -30,6 +30,16 @@
     <Style Selector="TextBlock.amount">
       <Setter Property="TextAlignment" Value="Right" />
     </Style>
+    <Style Selector="TextBlock.share">
+      <Setter Property="TextAlignment" Value="Right" />
+      <Setter Property="Opacity" Value="0.75" />
+    </Style>
+    <Style Selector="TextBlock.basis">
+      <Setter Property="Opacity" Value="0.6" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="TextAlignment" Value="Right" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
     <Style Selector="Border.row">
       <Setter Property="Padding" Value="0,3" />
     </Style>
@@ -46,34 +56,45 @@
   <UserControl.DataTemplates>
     <DataTemplate DataType="dto:SummaryRow">
       <Border Classes="row" Classes.total="{Binding IsTotal}">
-        <Grid ColumnDefinitions="*,140,140">
+        <Grid ColumnDefinitions="*,140,140,90">
           <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
           <TextBlock Grid.Column="1" Classes="amount" Text="{Binding Monthly}" />
           <TextBlock Grid.Column="2" Classes="amount" Text="{Binding Yearly}" />
+          <TextBlock Grid.Column="3" Classes="share" Text="{Binding Share}" />
         </Grid>
       </Border>
     </DataTemplate>
   </UserControl.DataTemplates>
   <StackPanel Spacing="12">
-    <Grid ColumnDefinitions="*,140,140" Margin="17,0">
+    <Grid ColumnDefinitions="*,140,140,90" Margin="17,0">
       <TextBlock Grid.Column="1" Classes="columnHead" Text="Monthly" />
       <TextBlock Grid.Column="2" Classes="columnHead" Text="Yearly" />
+      <TextBlock Grid.Column="3" Classes="columnHead" Text="Share" />
     </Grid>
     <Border Classes="card">
       <StackPanel>
-        <TextBlock Classes="section" Text="Income" />
+        <Grid ColumnDefinitions="*,140,140,90">
+          <TextBlock Classes="section" Text="Income" />
+          <TextBlock Grid.Column="3" Classes="basis" Text="of gross pay" Margin="0,0,0,8" />
+        </Grid>
         <ItemsControl ItemsSource="{Binding IncomeRows}" AutomationProperties.Name="Income" />
       </StackPanel>
     </Border>
     <Border Classes="card">
       <StackPanel>
-        <TextBlock Classes="section" Text="Fixed expenses" />
+        <Grid ColumnDefinitions="*,140,140,90">
+          <TextBlock Classes="section" Text="Fixed expenses" />
+          <TextBlock Grid.Column="3" Classes="basis" Text="of expenses" Margin="0,0,0,8" />
+        </Grid>
         <ItemsControl ItemsSource="{Binding FixedRows}" AutomationProperties.Name="Fixed expenses" />
       </StackPanel>
     </Border>
     <Border Classes="card">
       <StackPanel>
-        <TextBlock Classes="section" Text="Variable expenses" />
+        <Grid ColumnDefinitions="*,140,140,90">
+          <TextBlock Classes="section" Text="Variable expenses" />
+          <TextBlock Grid.Column="3" Classes="basis" Text="of expenses" Margin="0,0,0,8" />
+        </Grid>
         <ItemsControl ItemsSource="{Binding VariableRows}" AutomationProperties.Name="Variable expenses" />
       </StackPanel>
     </Border>

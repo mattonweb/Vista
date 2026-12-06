@@ -24,7 +24,8 @@ internal sealed class BudgetCalculator : IBudgetCalculator
         ArgumentNullException.ThrowIfNull(budget);
         Income income = budget.Income;
         decimal grossPay = income.Paychecks.Sum(paycheck => Yearly(paycheck.GrossPay, paycheck.Frequency));
-        decimal deducted = income.Deductions.Sum(deduction => Share(grossPay, deduction.Rate));
+        decimal deducted = income.Deductions.Sum(deduction => Share(grossPay, deduction.Rate))
+            + income.FixedDeductions.Sum(deduction => Yearly(deduction.Amount, deduction.Frequency));
         decimal takeHomePay = grossPay - deducted;
         BudgetLine housing = budget.Housing.Payment;
         decimal housingCost = Yearly(housing);
@@ -34,13 +35,20 @@ internal sealed class BudgetCalculator : IBudgetCalculator
         return new BudgetSummary
         {
             GrossPay = Amount(grossPay),
-            Deductions = [.. income.Deductions.Select(deduction => Line(deduction, grossPay))],
+            Deductions =
+            [
+                .. income.Deductions.Select(deduction => Line(deduction, grossPay)),
+                .. income.FixedDeductions.Select(deduction => Line(deduction, grossPay)),
+            ],
             TakeHomePay = Amount(takeHomePay),
-            Housing = Line(housing),
-            FixedExpenses = Lines(budget.FixedExpenses),
+            TakeHomeShareOfGrossPay = ShareOf(takeHomePay, grossPay),
+            Housing = Line(housing, expenseTotal),
+            FixedExpenses = Lines(budget.FixedExpenses, expenseTotal),
             FixedTotal = Amount(fixedTotal),
-            VariableExpenses = Lines(budget.VariableExpenses),
+            FixedShareOfExpenses = ShareOf(fixedTotal, expenseTotal),
+            VariableExpenses = Lines(budget.VariableExpenses, expenseTotal),
             VariableTotal = Amount(variableTotal),
+            VariableShareOfExpenses = ShareOf(variableTotal, expenseTotal),
             ExpenseTotal = Amount(expenseTotal),
             Difference = Amount(takeHomePay - expenseTotal),
             HousingShareOfGrossPay = ShareOf(housingCost, grossPay),
@@ -117,10 +125,13 @@ internal sealed class BudgetCalculator : IBudgetCalculator
     /// </summary>
     /// <param name="part">The amount compared.</param>
     /// <param name="whole">The amount it is compared with.</param>
-    /// <returns>The share; <see langword="null"/> when the whole is not more than zero.</returns>
+    /// <returns>
+    /// The share; <see langword="null"/> when the whole is not more than zero, or the part is less than zero, since a
+    /// share is never negative.
+    /// </returns>
     private static Percentage? ShareOf(decimal part, decimal whole)
     {
-        if (whole <= 0m)
+        if (whole <= 0m || part < 0m)
         {
             return null;
         }
@@ -153,13 +164,26 @@ internal sealed class BudgetCalculator : IBudgetCalculator
     }
 
     /// <summary>
-    /// Gets a budget line as a summary line.
+    /// Gets a summary line for a year's worth, with its share of what its section is measured against.
     /// </summary>
-    /// <param name="line">The line.</param>
+    /// <param name="name">The line's name.</param>
+    /// <param name="yearly">The line's year's worth, in dollars, unrounded.</param>
+    /// <param name="whole">The year's worth it is a share of, in dollars, unrounded.</param>
     /// <returns>The summary line.</returns>
-    private static SummaryLine Line(BudgetLine line)
+    private static SummaryLine Line(LineName name, decimal yearly, decimal whole)
     {
-        return new SummaryLine { Name = line.Name, Amount = Amount(Yearly(line)) };
+        return new SummaryLine { Name = name, Amount = Amount(yearly), Share = ShareOf(yearly, whole) };
+    }
+
+    /// <summary>
+    /// Gets an expense as a summary line.
+    /// </summary>
+    /// <param name="line">The expense.</param>
+    /// <param name="expenseTotal">The year's worth of every expense, in dollars.</param>
+    /// <returns>The summary line.</returns>
+    private static SummaryLine Line(BudgetLine line, decimal expenseTotal)
+    {
+        return Line(line.Name, Yearly(line), expenseTotal);
     }
 
     /// <summary>
@@ -170,17 +194,29 @@ internal sealed class BudgetCalculator : IBudgetCalculator
     /// <returns>The summary line.</returns>
     private static SummaryLine Line(Deduction deduction, decimal grossPay)
     {
-        return new SummaryLine { Name = deduction.Name, Amount = Amount(Share(grossPay, deduction.Rate)) };
+        return Line(deduction.Name, Share(grossPay, deduction.Rate), grossPay);
     }
 
     /// <summary>
-    /// Gets budget lines as summary lines, in the same order.
+    /// Gets a fixed deduction as a summary line.
     /// </summary>
-    /// <param name="lines">The lines.</param>
-    /// <returns>The summary lines.</returns>
-    private static ImmutableArray<SummaryLine> Lines(ImmutableArray<BudgetLine> lines)
+    /// <param name="deduction">The deduction.</param>
+    /// <param name="grossPay">The year's gross pay it comes out of, in dollars.</param>
+    /// <returns>The summary line.</returns>
+    private static SummaryLine Line(FixedDeduction deduction, decimal grossPay)
     {
-        return [.. lines.Select(Line)];
+        return Line(deduction.Name, Yearly(deduction.Amount, deduction.Frequency), grossPay);
+    }
+
+    /// <summary>
+    /// Gets expenses as summary lines, in the same order.
+    /// </summary>
+    /// <param name="lines">The expenses.</param>
+    /// <param name="expenseTotal">The year's worth of every expense, in dollars.</param>
+    /// <returns>The summary lines.</returns>
+    private static ImmutableArray<SummaryLine> Lines(ImmutableArray<BudgetLine> lines, decimal expenseTotal)
+    {
+        return [.. lines.Select(line => Line(line, expenseTotal))];
     }
 
     #endregion Private Methods

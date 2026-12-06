@@ -16,4 +16,9 @@ public sealed record Income
     /// Gets the deductions, each a share of the paychecks' combined gross pay.
     /// </summary>
     required public ImmutableArray<Deduction> Deductions { get; init; }
+
+    /// <summary>
+    /// Gets the deductions of a set dollar amount, such as insurance premiums.
+    /// </summary>
+    required public ImmutableArray<FixedDeduction> FixedDeductions { get; init; }
 }

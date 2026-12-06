@@ -141,7 +141,12 @@ public sealed class BudgetCalculatorTests
         Budget budget = new Budget
         {
             Starts = sample.Starts,
-            Income = new Income { Paychecks = [], Deductions = sample.Income.Deductions },
+            Income = new Income
+            {
+                Paychecks = [],
+                Deductions = sample.Income.Deductions,
+                FixedDeductions = sample.Income.FixedDeductions,
+            },
             Housing = sample.Housing,
             FixedExpenses = sample.FixedExpenses,
             VariableExpenses = sample.VariableExpenses,
@@ -190,6 +195,100 @@ public sealed class BudgetCalculatorTests
             new Money(433.33m),
             summary.VariableTotal.Monthly,
             "A twelfth of $5,200 should be rounded to $433.33.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a set-amount deduction is taken from take-home pay at its own frequency, whatever the
+    /// gross pay.
+    /// </summary>
+    [TestMethod]
+    public void Summarize_FixedDeduction_TakesSetAmountFromTakeHomePay()
+    {
+        // Arrange (Given)
+        Budget sample = Sample();
+        FixedDeduction premium = new FixedDeduction
+        {
+            Name = new LineName("Health insurance"),
+            Kind = DeductionKind.Benefit,
+            Amount = new Money(60m),
+            Frequency = PaymentFrequency.EveryTwoWeeks,
+        };
+        Budget budget = WithFixedDeduction(sample, premium);
+
+        // Act (When)
+        BudgetSummary summary = this._calculator!.Summarize(budget);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            new Money(130m),
+            summary.Deductions[1].Amount.Monthly,
+            "Twenty-six deductions of $60 should be $1,560 a year, $130 a month.");
+        Assert.AreEqual(
+            new Money(4550m),
+            summary.TakeHomePay.Monthly,
+            "Take-home pay should be gross pay less the percentage and the set-amount deductions.");
+        Assert.AreEqual(
+            new Percentage(2.5m),
+            summary.Deductions[1].Share,
+            "$130 of $5,200 should be 2.5 percent of gross pay.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that each expense and each group of expenses is given as a share of every expense.
+    /// </summary>
+    [TestMethod]
+    public void Summarize_SampleBudget_GivesSharesOfEveryExpense()
+    {
+        // Arrange (Given)
+        Budget budget = Sample();
+
+        // Act (When)
+        BudgetSummary summary = this._calculator!.Summarize(budget);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            new Percentage(76.3m),
+            summary.Housing.Share,
+            "$1,000 of $1,310 should be 76.3 percent.");
+        Assert.AreEqual(
+            new Percentage(22.9m),
+            summary.VariableExpenses[0].Share,
+            "$300 of $1,310 should be 22.9 percent.");
+        Assert.AreEqual(
+            new Percentage(77.1m),
+            summary.FixedShareOfExpenses,
+            "$1,010 of $1,310 should be 77.1 percent.");
+        Assert.AreEqual(
+            new Percentage(90m),
+            summary.TakeHomeShareOfGrossPay,
+            "Take-home pay after a 10 percent deduction should be 90 percent of gross pay.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that when deductions take more than gross pay, take-home pay has no share, since a share is
+    /// never negative.
+    /// </summary>
+    [TestMethod]
+    public void Summarize_DeductionsAboveGrossPay_GivesNoTakeHomeShare()
+    {
+        // Arrange (Given)
+        Budget sample = Sample();
+        FixedDeduction premium = new FixedDeduction
+        {
+            Name = new LineName("Health insurance"),
+            Kind = DeductionKind.Benefit,
+            Amount = new Money(3000m),
+            Frequency = PaymentFrequency.EveryTwoWeeks,
+        };
+        Budget budget = WithFixedDeduction(sample, premium);
+
+        // Act (When)
+        BudgetSummary summary = this._calculator!.Summarize(budget);
+
+        // Assert (Then)
+        Assert.IsNull(
+            summary.TakeHomeShareOfGrossPay,
+            "Negative take-home pay should have no share of gross pay.");
     }
 
     /// <summary>
@@ -252,10 +351,35 @@ public sealed class BudgetCalculatorTests
                         Rate = new Percentage(10m),
                     },
                 ],
+                FixedDeductions = [],
             },
             Housing = new Housing { Kind = HousingKind.Rent, Payment = Line("Rent", 1000m, PaymentFrequency.Monthly) },
             FixedExpenses = ImmutableArray.Create(Line("Renters insurance", 120m, PaymentFrequency.Yearly)),
             VariableExpenses = ImmutableArray.Create(Line("Groceries", 300m, PaymentFrequency.Monthly)),
+        };
+    }
+
+    /// <summary>
+    /// Gets a copy of a budget with one set-amount deduction in place of any it had.
+    /// </summary>
+    /// <param name="budget">The budget.</param>
+    /// <param name="deduction">The deduction.</param>
+    /// <returns>The copy.</returns>
+    private static Budget WithFixedDeduction(Budget budget, FixedDeduction deduction)
+    {
+        Income income = new Income
+        {
+            Paychecks = budget.Income.Paychecks,
+            Deductions = budget.Income.Deductions,
+            FixedDeductions = [deduction],
+        };
+        return new Budget
+        {
+            Starts = budget.Starts,
+            Income = income,
+            Housing = budget.Housing,
+            FixedExpenses = budget.FixedExpenses,
+            VariableExpenses = budget.VariableExpenses,
         };
     }
 

@@ -100,6 +100,57 @@ public sealed class StarterBudgetsTests
     }
 
     /// <summary>
+    /// Unit test to verify that a household of one starts with the single-coverage health insurance premium.
+    /// </summary>
+    [TestMethod]
+    public void ForRenter_HouseholdOfOne_StartsWithSingleCoverage()
+    {
+        // Arrange (Given)
+        Household household = new Household { People = [Person("Alex", HouseholdRole.Self)] };
+
+        // Act (When)
+        Budget budget = this._starters!.ForRenter(household, new BudgetMonth(2027, 1));
+
+        // Assert (Then)
+        Assert.AreEqual(
+            new Money(53m),
+            HealthInsurance(budget).Amount,
+            "A household of one should start with single coverage.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a household with a spouse starts with the family-coverage health insurance premium,
+    /// taken as a benefit from each paycheck.
+    /// </summary>
+    [TestMethod]
+    public void ForRenter_HouseholdWithSpouse_StartsWithFamilyCoverage()
+    {
+        // Arrange (Given)
+        Household household = new Household
+        {
+            People = [Person("Alex", HouseholdRole.Self), Person("Sam", HouseholdRole.Spouse)],
+        };
+
+        // Act (When)
+        Budget budget = this._starters!.ForRenter(household, new BudgetMonth(2027, 1));
+        FixedDeduction premium = HealthInsurance(budget);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            new Money(242m),
+            premium.Amount,
+            "A household with a spouse should start with family coverage.");
+        Assert.AreEqual(
+            DeductionKind.Benefit,
+            premium.Kind,
+            "A health insurance premium should be a benefit.");
+        Assert.AreEqual(
+            PaymentFrequency.EveryTwoWeeks,
+            premium.Frequency,
+            "The premium should come out of each starting paycheck, every two weeks.");
+    }
+
+    /// <summary>
     /// Unit test to verify that a null household is refused.
     /// </summary>
     [TestMethod]
@@ -128,6 +179,21 @@ public sealed class StarterBudgetsTests
     #endregion Public Methods
 
     #region Private Methods
+
+    /// <summary>
+    /// Gets a budget's health insurance premium, failing the test when there is none.
+    /// </summary>
+    /// <param name="budget">The budget.</param>
+    /// <returns>The premium.</returns>
+    private static FixedDeduction HealthInsurance(Budget budget)
+    {
+        FixedDeduction? premium = budget.Income.FixedDeductions
+            .FirstOrDefault(deduction => deduction.Name.Value == "Health insurance");
+        Assert.IsNotNull(
+            premium,
+            "The starting budget should include a health insurance premium.");
+        return premium;
+    }
 
     /// <summary>
     /// Gets an invented household member.

@@ -23,6 +23,12 @@ internal sealed record BudgetEntry
     required public ImmutableArray<DeductionEntry> Deductions { get; init; }
 
     /// <summary>
+    /// Gets the deductions of a set dollar amount. Not required: format 1 gained this list after its first files were
+    /// written, and a file that leaves it out has none.
+    /// </summary>
+    public ImmutableArray<FixedDeductionEntry> FixedDeductions { get; init; }
+
+    /// <summary>
     /// Gets the household's home and its payment.
     /// </summary>
     required public HousingEntry Housing { get; init; }

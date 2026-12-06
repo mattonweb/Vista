@@ -15,4 +15,9 @@ public enum DeductionKind
     /// accounts arrive.
     /// </summary>
     Savings,
+
+    /// <summary>
+    /// The person's share of a workplace benefit: a health, dental or vision insurance premium.
+    /// </summary>
+    Benefit,
 }

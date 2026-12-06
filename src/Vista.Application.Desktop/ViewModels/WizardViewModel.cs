@@ -61,6 +61,7 @@ internal sealed partial class WizardViewModel : ObservableObject
         this.Household.People.Changed += this.OnFormChanged;
         this.Income.Paychecks.Changed += this.OnFormChanged;
         this.Income.Deductions.Changed += this.OnFormChanged;
+        this.Income.FixedDeductions.Changed += this.OnFormChanged;
         this.Housing.PropertyChanged += this.OnHousingChanged;
         this.FixedExpenses.Expenses.Changed += this.OnFormChanged;
         this.VariableExpenses.Expenses.Changed += this.OnFormChanged;

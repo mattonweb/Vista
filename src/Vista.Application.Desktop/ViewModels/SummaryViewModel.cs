@@ -30,27 +30,27 @@ internal sealed class SummaryViewModel
         ArgumentNullException.ThrowIfNull(summary);
         this.IncomeRows =
         [
-            Row("Gross pay", summary.GrossPay),
+            Row("Gross pay", summary.GrossPay, null, false),
             .. summary.Deductions.Select(Deducted),
-            Total("Take-home pay", summary.TakeHomePay),
+            Row("Take-home pay", summary.TakeHomePay, summary.TakeHomeShareOfGrossPay, true),
         ];
         this.FixedRows =
         [
             Row(summary.Housing),
             .. summary.FixedExpenses.Select(Row),
-            Total("Fixed expenses", summary.FixedTotal),
+            Row("Fixed expenses", summary.FixedTotal, summary.FixedShareOfExpenses, true),
         ];
         this.VariableRows =
         [
             .. summary.VariableExpenses.Select(Row),
-            Total("Variable expenses", summary.VariableTotal),
+            Row("Variable expenses", summary.VariableTotal, summary.VariableShareOfExpenses, true),
         ];
         bool isShort = summary.Difference.Monthly.Dollars < 0m;
         this.ResultRows =
         [
-            Row("Take-home pay", summary.TakeHomePay),
-            Row("Expenses", summary.ExpenseTotal),
-            Total(isShort ? "Short" : "Left over", summary.Difference),
+            Row("Take-home pay", summary.TakeHomePay, null, false),
+            Row("Expenses", summary.ExpenseTotal, null, false),
+            Row(isShort ? "Short" : "Left over", summary.Difference, null, true),
         ];
         this.Headline = string.Create(
             Dollars,
@@ -113,30 +113,43 @@ internal sealed class SummaryViewModel
     }
 
     /// <summary>
+    /// Formats a share as a percentage to a tenth.
+    /// </summary>
+    /// <param name="share">The share; <see langword="null"/> for none.</param>
+    /// <returns>The text, such as 12.5%, or an empty string.</returns>
+    private static string Format(Percentage? share)
+    {
+        return share is null ? string.Empty : string.Create(Dollars, $"{share.Value.Percent:0.0}%");
+    }
+
+    /// <summary>
     /// Gets a row for an amount.
     /// </summary>
     /// <param name="label">The row's label.</param>
     /// <param name="amount">The amount.</param>
+    /// <param name="share">The row's share of what its section is measured against; <see langword="null"/> for none.</param>
+    /// <param name="isTotal">Whether the row is a total.</param>
     /// <returns>The row.</returns>
-    private static SummaryRow Row(string label, BudgetAmount amount)
+    private static SummaryRow Row(string label, BudgetAmount amount, Percentage? share, bool isTotal)
     {
         return new SummaryRow
         {
             Label = label,
             Monthly = Format(amount.Monthly),
             Yearly = Format(amount.Yearly),
-            IsTotal = false,
+            Share = Format(share),
+            IsTotal = isTotal,
         };
     }
 
     /// <summary>
-    /// Gets a row for a line of the summary.
+    /// Gets a row for an expense line of the summary.
     /// </summary>
     /// <param name="line">The line.</param>
     /// <returns>The row.</returns>
     private static SummaryRow Row(SummaryLine line)
     {
-        return Row(line.Name.Value, line.Amount);
+        return Row(line.Name.Value, line.Amount, line.Share, false);
     }
 
     /// <summary>
@@ -146,30 +159,12 @@ internal sealed class SummaryViewModel
     /// <returns>The row.</returns>
     private static SummaryRow Deducted(SummaryLine line)
     {
-        return new SummaryRow
+        BudgetAmount taken = new BudgetAmount
         {
-            Label = line.Name.Value,
-            Monthly = Format(new Money(-line.Amount.Monthly.Dollars)),
-            Yearly = Format(new Money(-line.Amount.Yearly.Dollars)),
-            IsTotal = false,
+            Monthly = new Money(-line.Amount.Monthly.Dollars),
+            Yearly = new Money(-line.Amount.Yearly.Dollars),
         };
-    }
-
-    /// <summary>
-    /// Gets a total's row.
-    /// </summary>
-    /// <param name="label">The row's label.</param>
-    /// <param name="amount">The total.</param>
-    /// <returns>The row.</returns>
-    private static SummaryRow Total(string label, BudgetAmount amount)
-    {
-        return new SummaryRow
-        {
-            Label = label,
-            Monthly = Format(amount.Monthly),
-            Yearly = Format(amount.Yearly),
-            IsTotal = true,
-        };
+        return Row(line.Name.Value, taken, line.Share, false);
     }
 
     /// <summary>
