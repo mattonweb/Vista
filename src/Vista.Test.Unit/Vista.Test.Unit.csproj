@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Vista.Adapter.Plans\Vista.Adapter.Plans.csproj" />
+    <ProjectReference Include="..\Vista.Adapter.Updates\Vista.Adapter.Updates.csproj" />
     <ProjectReference Include="..\Vista.Application.Desktop\Vista.Application.Desktop.csproj" />
   </ItemGroup>
 

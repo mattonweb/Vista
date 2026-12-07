@@ -14,10 +14,12 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Vista.Adapter.Plans\Vista.Adapter.Plans.csproj" />
+    <ProjectReference Include="..\Vista.Adapter.Updates\Vista.Adapter.Updates.csproj" />
   </ItemGroup>
 
   <ItemGroup>

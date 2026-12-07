@@ -10,6 +10,13 @@
   renting household, made by an onboarding wizard that starts from typical US figures, and saved as a JSON plan file
   (Matt's choice; see Stack). Three projects, listed under Layout. The default figures in
   `Vista.Adapter.Plans/Services/StarterBudgets.cs` were chosen from general knowledge and are due to be checked.
+- **2026-12-06: releases and updates, as Markpad has them** (Matt asked, so he can install Vista on a laptop). The
+  repository now has a pipeline: `.github/workflows/build.yml` tests every push to `main`, and `release.yml`, which
+  Matt runs by hand, versions, packs Windows with `vpk` (pinned in `dotnet-tools.json`), tags the commit and
+  publishes the release. `Vista.Adapter.Updates` exists, copied from Markpad's, and an installed Vista updates itself
+  from the GitHub releases, with no setting to turn the checks off (Matt's choice). The package id is `VistaApp`.
+  Windows only, unsigned, and with Velopack's default icon until Vista has one of its own (all Matt's choices). No
+  release has run yet.
 
 Orientation for Claude Code sessions in this repository. It is **public** and exists for one purpose: Vista
 (Financial Vista), a desktop planning tool for personal finance. It is a side project of Matt's. Build it so that someone
@@ -18,7 +25,8 @@ by anything outside the repository.
 
 ## Working agreement — Matt commits; you never do
 
-All work happens on `main`. There are no feature branches, no pull requests and no pipeline. You change files in the
+All work happens on `main`. There are no feature branches and no pull requests. The pipeline is GitHub Actions: it
+builds and tests each push, and makes a release only when Matt runs the release workflow. You change files in the
 working tree, build and test, and stop. **Matt reviews the tree and makes every commit himself, under his own
 identity.** A hook (`.claude/hooks/git-guardrail`, `handback` profile) denies `git commit`, `git push`, `git merge`,
 `git rebase`, `git reset`, forced or destructive forms of the other git commands, and anything that rewrites history.
@@ -80,6 +88,9 @@ ones into the files.
 | TestableIO.System.IO.Abstractions.TestingHelpers | 23.1.0 | `Vista.Test.Unit` (`MockFileSystem`) |
 | Microsoft.Extensions.TimeProvider.Testing | 10.11.1 | `Vista.Test.Unit` (`FakeTimeProvider`) |
 | MSTest | 4.5.3 | `Vista.Test.Unit` |
+| Velopack | 1.2.161 | `Vista.Application.Desktop` (the installer's hooks), `Vista.Adapter.Updates` |
+| vpk (local .NET tool) | 1.2.161 | `dotnet-tools.json`, run by `.github/workflows/release.yml` (build only) |
+| GitHub Actions: checkout, setup-dotnet, upload-artifact, download-artifact | v7.0.1, v6.1.0, v7.0.2, v8.0.2, each pinned to its commit | `.github/workflows` |
 
 All pins match Markpad's as of 2026-12-06. Microsoft.Extensions.DependencyInjection 11.0.0 exists; Vista stays on the
 10.0.x line with the .NET 10 SDK.
@@ -88,11 +99,17 @@ All pins match Markpad's as of 2026-12-06. Microsoft.Extensions.DependencyInject
 
 ```
 Directory.Build.props               settings and analyzers every project shares
+dotnet-tools.json                   local .NET tools: vpk, which packs the releases
+.github/workflows/
+  build.yml                         builds and tests every push to main, on Windows
+  release.yml                       run by hand: versions, packs Windows, tags, publishes the release
 src/
   Vista.slnx                        the one solution file
   Vista.Adapter.Plans/              the plan: its model, the starting figures, the budget math, the plan file
-  Vista.Application.Desktop/        the Avalonia window, the wizard and budget views, and the composition root
-  Vista.Test.Unit/                  unit tests for both
+  Vista.Adapter.Updates/            update checks against the GitHub releases, through Velopack, and installing at quit
+  Vista.Application.Desktop/        the Avalonia window, the wizard and budget views, the updates notice, the
+                                    installer's hooks, and the composition root (exe: Vista.exe)
+  Vista.Test.Unit/                  unit tests for all three
   .editorconfig                     house copy, see below
 ```
 
@@ -134,8 +151,9 @@ the way Markpad is, and Matt wants **the same window chrome**. Read Markpad befo
 - **Copy the code you need and rename it.** Markpad and Vista have the same owner and the same license. Resource
   keys, namespaces and file names that say `Markpad` say `Vista` here. Files Markpad copied from a third party keep
   their license file when they come across (`Assets/Toolbar/LICENSE.txt` travels with the toolbar icons).
-- **Take the infrastructure, not the product.** Markpad's web page, its WebView, its Markdown, document, shell and
-  update projects, its installer and its pipeline are Markpad's. None of them comes across unless Matt asks for it.
+- **Take the infrastructure, not the product.** Markpad's web page, its WebView, its Markdown, document and shell
+  projects are Markpad's. None of them comes across unless Matt asks for it. He asked for the pipeline, the
+  installer and the update project on 2026-12-06, and they came across renamed.
 - **Nothing in Vista depends on Markpad.** No project reference, no file link, no path into `C:\Source\Markpad` in
   any project file. Someone who clones only Vista must be able to build it.
 - If `C:\Source\Markpad` is missing or you cannot read it, stop and say so; do not rebuild the chrome from memory.
@@ -152,7 +170,7 @@ explains the mechanism.
 | `code-csharp-standards` | House C# rules: file layout, type taxonomy, method shape, the 500-line ceiling, allowed language features. Its enforceable half is `src/.editorconfig` plus the analyzers |
 | `code-csharp-mstest` | How tests are written: naming, assertion patterns, structure |
 | `dotnet-solution-architecture` | Which projects exist and what each may reference: `{{solution}}.{{kind}}.{{name}}` naming, the four project kinds, the dependency rules, and the public surface of a class library. Read it before creating a project or adding a project reference |
-| `devops-git-conventions` | The commit-message form you draft for Matt. Its branch, pull-request and tag sections do not apply here; this repository has no branches and no pipeline |
+| `devops-git-conventions` | The commit-message form you draft for Matt, and the SortVer tag form the release workflow uses. Its branch and pull-request sections do not apply here; this repository has no branches, and the pipeline tags the commit Matt releases rather than every merge |
 
 ⛔ **Matt owns every skill. Never edit a file under `.claude/skills/`**, however wrong it looks; report the defect in
 your final message instead. Each skill there is a Windows junction to another repository, so an edit through it
@@ -168,7 +186,7 @@ EMPTY**, and the repository starts with no files over it. A file that needs to e
 here, with its line count and a reason, in the same session that creates it.
 
 **Solution architecture (`dotnet-solution-architecture` section 7): adoption state `conforming`.** Every project was
-created to the standard: one Application, one Adapter, and the unit-test project; the integration-test project is
+created to the standard: one Application, two Adapters (Plans and Updates), and the unit-test project; the integration-test project is
 optional and does not exist yet. A capability that earns its own project is a `Vista.Adapter.<Name>` or a `Vista.Library.<Name>`; a
 workflow across capabilities is a `Vista.Orchestrator.<Name>`; the Application holds presentation and composition,
 never application logic. A change that would break a dependency rule or make an internal type public is declined

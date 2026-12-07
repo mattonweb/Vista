@@ -1,0 +1,115 @@
+# Makes a release of Vista, when run by hand from main.
+#
+# It works out the next version in the house SortVer form, YYYY.MMdd.N (the build date in UTC and that day's
+# sequence), builds and tests, packs Vista with Velopack for Windows, and only then tags the commit and publishes the
+# GitHub release. Installed copies of Vista find their updates in the release's files.
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  DOTNET_VERSION: 10.0.402
+  PACK_ID: VistaApp
+
+jobs:
+  version:
+    name: Work out the version
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      package: ${{ steps.version.outputs.package }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: version
+        name: Next SortVer for today
+        shell: bash
+        run: |
+          day=$(date -u +%Y.%m%d)
+          # The highest build number already tagged today, or 0. One awk rather than grep, which exits 1 when
+          # nothing matches and would stop this step (bash runs with -e and pipefail) on the day's first release.
+          last=$(git tag --list "$day.*" \
+            | awk -F. 'NF == 3 && $3 ~ /^[0-9]+$/ && $3 + 0 > n { n = $3 + 0 } END { print n + 0 }')
+          tag="$day.$(( last + 1 ))"
+          # Velopack and NuGet read versions as semantic versions, which drop the month's leading zero. The tag
+          # keeps the canonical form; the two are the same version (devops-git-conventions, tags and releases).
+          package=$(echo "$tag" | awk -F. '{ printf "%s.%d.%s", $1, $2, $3 }')
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "package=$package" >> "$GITHUB_OUTPUT"
+          echo "Releasing $tag (package version $package)"
+
+  test:
+    name: Build and test
+    needs: version
+    uses: ./.github/workflows/build.yml
+
+  windows:
+    name: Pack for Windows
+    needs: [version, test]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - run: dotnet tool restore
+      - name: Publish self-contained and ReadyToRun
+        run: >-
+          dotnet publish src/Vista.Application.Desktop --configuration Release --runtime win-x64 --self-contained
+          -p:PublishReadyToRun=true -p:Version=${{ needs.version.outputs.package }}
+          -p:InformationalVersion=${{ needs.version.outputs.tag }} --output artifacts/publish
+      - name: Download the last release, so the pack can make a delta update from it
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            dotnet vpk --skip-updates download github --repoUrl "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              --token "$GH_TOKEN" --channel win --outputDir artifacts/release
+          else
+            echo "No release yet, so this one has no delta."
+          fi
+      # No --icon yet: Vista has no icon of its own, so the installer carries Velopack's.
+      - name: Pack with Velopack
+        run: >-
+          dotnet vpk --skip-updates pack --runtime win-x64 --channel win --packId ${{ env.PACK_ID }}
+          --packVersion ${{ needs.version.outputs.package }} --packTitle Vista --packAuthors "Matt Johnson"
+          --packDir artifacts/publish --mainExe Vista.exe --shortcuts StartMenuRoot --outputDir artifacts/release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vista-win
+          path: artifacts/release
+          if-no-files-found: error
+
+  publish:
+    name: Tag and publish
+    needs: [version, windows]
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - run: dotnet tool restore
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: vista-win
+          path: artifacts/release
+      - name: Tag the commit and publish the release with the Windows files
+        run: >-
+          dotnet vpk --skip-updates upload github --repoUrl ${{ github.server_url }}/${{ github.repository }}
+          --token ${{ github.token }} --channel win --outputDir artifacts/release --publish
+          --releaseName "Vista ${{ needs.version.outputs.tag }}" --tag ${{ needs.version.outputs.tag }}
+          --targetCommitish ${{ github.sha }}

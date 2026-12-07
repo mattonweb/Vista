@@ -22,6 +22,34 @@ own arrives in a later phase.
 
 Vista keeps a plan in a file of its own (a `.vista` file) wherever the person saves it. It keeps no other copy.
 
+## Installing and updating
+
+Vista runs on Windows. Download `VistaApp-win-Setup.exe` from the newest release on this repository's Releases page.
+It installs Vista for the current user, with no administrator rights, into `%LOCALAPPDATA%\VistaApp`, and adds it to
+the Start menu. Uninstalling from Installed apps removes the program; plan files stay wherever they were saved.
+
+The installer is not code-signed yet, so Windows treats it as coming from an unknown publisher:
+
+- Your browser may say the file is not commonly downloaded. Choose to keep it.
+- Windows SmartScreen says "Windows protected your PC". Choose More info, then Run anyway.
+- If Smart App Control is on, Windows blocks the installer with no way past, and Vista cannot be installed on that
+  machine until releases are signed.
+
+Updates do not show these warnings, because Vista downloads them itself.
+
+An installed Vista looks for a newer release shortly after it starts and once a day, downloads it, and offers to
+restart into it; if you carry on, it installs when you quit. Check for updates in the window menu looks straight
+away. The check reads this repository's public releases and sends nothing about you or your plans.
+
+## Releases
+
+Releases are made only by GitHub Actions, never from a developer's machine:
+
+- `.github/workflows/build.yml` builds and runs every test on each push to `main`.
+- `.github/workflows/release.yml`, run by hand from the Actions tab on `main`, gives the release the next version in
+  the form `YYYY.MMdd.N`, runs the build and tests, packs Vista with [Velopack](https://velopack.io/) for Windows,
+  then tags the commit and publishes the release with the installer and update packages.
+
 ## Building
 
 Needs the .NET 10 SDK.
@@ -35,14 +63,17 @@ dotnet run --project src/Vista.Application.Desktop
 ## Layout
 
 - `src/Vista.Adapter.Plans` — the plan: its model, the starting figures, the budget math, and the plan file.
+- `src/Vista.Adapter.Updates` — update checks against this repository's releases, through Velopack.
 - `src/Vista.Application.Desktop` — the window and its navigation rail, the wizard, and the budget page with its details.
 - `src/Vista.Test.Unit` — the unit tests.
+- `.github/workflows` — the build and release workflows; `dotnet-tools.json` pins `vpk`, which packs the releases.
 - `CLAUDE.md` — the working agreement for AI coding sessions in this repository.
 - `src/.editorconfig` — the house C# style, a verbatim copy of the one in [Signalbox](https://github.com/mattonweb/Signalbox).
 
 ## Stack and data
 
 - Avalonia **12.2.1** (Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent).
+- Velopack **1.2.161** for the installer and updates.
 - The plan file is a JSON document written with System.Text.Json, which ships with .NET 10. The file records its
   format number, now **1**; Vista will not open a file from a newer format. No import or export format exists yet.
 - Every package is pinned to one exact version. The full table, with what uses each, is in `CLAUDE.md` under Stack.

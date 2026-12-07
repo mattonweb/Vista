@@ -30,18 +30,26 @@ internal sealed partial class MainWindowViewModel : ObservableObject
     /// </summary>
     /// <param name="services">The plans adapter's services and the clock.</param>
     /// <param name="window">The window's file dialogs.</param>
-    public MainWindowViewModel(PlanServices services, IWindowServices window)
+    /// <param name="updates">The window's updates: the menu's check and the notice when one is ready.</param>
+    public MainWindowViewModel(PlanServices services, IWindowServices window, UpdatesViewModel updates)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(window);
+        ArgumentNullException.ThrowIfNull(updates);
         this._services = services;
         this._window = window;
+        this.Updates = updates;
         this.Notice = string.Empty;
     }
 
     #endregion Constructors
 
     #region Properties
+
+    /// <summary>
+    /// Gets the window's updates: the menu's check and the notice when one is ready.
+    /// </summary>
+    public UpdatesViewModel Updates { get; }
 
     /// <summary>
     /// Gets the wizard while it is shown; otherwise <see langword="null"/>.

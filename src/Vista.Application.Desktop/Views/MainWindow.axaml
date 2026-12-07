@@ -163,6 +163,9 @@
               <Separator />
               <MenuItem Header="_Edit budget…" Command="{Binding EditBudgetCommand}"
                         ToolTip.Tip="Change the open plan's budget in the wizard" />
+              <Separator />
+              <MenuItem Header="Check for _updates…" Command="{Binding Updates.CheckCommand}"
+                        ToolTip.Tip="Look for a newer Vista and download it" />
             </MenuFlyout>
           </Button.Flyout>
         </Button>
@@ -187,6 +190,19 @@
       <DockPanel>
         <Button DockPanel.Dock="Right" Content="Dismiss" Command="{Binding DismissNoticeCommand}" />
         <SelectableTextBlock Text="{Binding Notice}" TextWrapping="Wrap" VerticalAlignment="Center"
+                             Margin="0,0,12,0" />
+      </DockPanel>
+    </Border>
+    <!-- What a check for updates found, and the restart once an update is ready. -->
+    <Border DockPanel.Dock="Top" Padding="12,6" IsVisible="{Binding Updates.IsNoticeShown}"
+            Background="{DynamicResource VistaNoticeBackground}">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+          <Button Content="Restart to update" Command="{Binding Updates.RestartCommand}"
+                  IsVisible="{Binding Updates.OffersRestart}" />
+          <Button Content="Dismiss" Command="{Binding Updates.DismissCommand}" />
+        </StackPanel>
+        <SelectableTextBlock Text="{Binding Updates.Notice}" TextWrapping="Wrap" VerticalAlignment="Center"
                              Margin="0,0,12,0" />
       </DockPanel>
     </Border>

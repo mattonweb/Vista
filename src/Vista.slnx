@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/Adapters/">
     <Project Path="Vista.Adapter.Plans/Vista.Adapter.Plans.csproj" />
+    <Project Path="Vista.Adapter.Updates/Vista.Adapter.Updates.csproj" />
   </Folder>
   <Folder Name="/Deployables/">
     <Project Path="Vista.Application.Desktop/Vista.Application.Desktop.csproj" />
