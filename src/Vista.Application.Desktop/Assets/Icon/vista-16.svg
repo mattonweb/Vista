@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- Vista's icon at 16 pixels: a thin rim and a V as heavy as it can be, with a large arrowhead. -->
+  <circle cx="8" cy="8" r="7.75" fill="#E39B22" />
+  <circle cx="8" cy="8" r="6.75" fill="#FFC93C" />
+  <polyline points="4.40,4.20 7.30,12.20 10.10,6.20" fill="none" stroke="#A35F00" stroke-width="2.4" stroke-miterlimit="8" />
+  <polygon points="12.46,7.30 7.74,5.10 11.37,3.48" fill="#A35F00" />
+</svg>

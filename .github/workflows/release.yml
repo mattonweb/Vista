@@ -79,12 +79,12 @@ jobs:
           else
             echo "No release yet, so this one has no delta."
           fi
-      # No --icon yet: Vista has no icon of its own, so the installer carries Velopack's.
       - name: Pack with Velopack
         run: >-
           dotnet vpk --skip-updates pack --runtime win-x64 --channel win --packId ${{ env.PACK_ID }}
           --packVersion ${{ needs.version.outputs.package }} --packTitle Vista --packAuthors "Matt Johnson"
           --packDir artifacts/publish --mainExe Vista.exe --shortcuts StartMenuRoot --outputDir artifacts/release
+          --icon src/Vista.Application.Desktop/Assets/Icon/vista.ico
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vista-win

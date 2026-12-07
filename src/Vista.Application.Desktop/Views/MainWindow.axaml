@@ -6,6 +6,7 @@
         x:Class="Vista.Application.Desktop.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
+        Icon="avares://Vista/Assets/Icon/vista.ico"
         Width="1200" Height="850" MinWidth="640" MinHeight="480"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource VistaChromeBackground}"

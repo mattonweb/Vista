@@ -5,8 +5,19 @@
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>Vista</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\Icon\vista.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
+
+  <!--
+    The icon: the exe carries it (Explorer, the Start menu shortcut and the installer's entry in Installed apps), and
+    the window shows it from the resource. BuildIcon.cs, which draws it from the SVG files, is run by hand with
+    dotnet run, so it is no part of this project.
+  -->
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\Icon\vista.ico" />
+    <Compile Remove="Assets\Icon\BuildIcon.cs" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.1" />

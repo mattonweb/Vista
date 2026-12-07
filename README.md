@@ -65,6 +65,8 @@ dotnet run --project src/Vista.Application.Desktop
 - `src/Vista.Adapter.Plans` — the plan: its model, the starting figures, the budget math, and the plan file.
 - `src/Vista.Adapter.Updates` — update checks against this repository's releases, through Velopack.
 - `src/Vista.Application.Desktop` — the window and its navigation rail, the wizard, and the budget page with its details.
+  `Assets/Icon` holds the icon's drawings and `BuildIcon.cs`, which builds `vista.ico` from them with Edge; run it
+  with `dotnet run src/Vista.Application.Desktop/Assets/Icon/BuildIcon.cs` after changing a drawing.
 - `src/Vista.Test.Unit` — the unit tests.
 - `.github/workflows` — the build and release workflows; `dotnet-tools.json` pins `vpk`, which packs the releases.
 - `CLAUDE.md` — the working agreement for AI coding sessions in this repository.

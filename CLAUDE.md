@@ -15,8 +15,13 @@
   Matt runs by hand, versions, packs Windows with `vpk` (pinned in `dotnet-tools.json`), tags the commit and
   publishes the release. `Vista.Adapter.Updates` exists, copied from Markpad's, and an installed Vista updates itself
   from the GitHub releases, with no setting to turn the checks off (Matt's choice). The package id is `VistaApp`.
-  Windows only, unsigned, and with Velopack's default icon until Vista has one of its own (all Matt's choices). No
-  release has run yet.
+  Windows only and unsigned (Matt's choices). The first release ran the same day, and Matt installed it on a laptop.
+- **2026-12-06: Vista has an icon** (Matt chose concept D of four): a gold coin with a V whose right arm rises into an
+  arrow. It lives in `Vista.Application.Desktop/Assets/Icon`: `vista.svg` from 32 pixels up, `vista-24.svg` and
+  `vista-16.svg` with a narrower rim and a heavier V so the small sizes stay clear, and `vista.ico` (16 to 256
+  pixels), built from them by `BuildIcon.cs` (copied from Markpad's) and committed. The exe, the window and the
+  installer carry it. Run `dotnet run src/Vista.Application.Desktop/Assets/Icon/BuildIcon.cs` after changing a
+  drawing; it needs Windows and Edge.
 
 Orientation for Claude Code sessions in this repository. It is **public** and exists for one purpose: Vista
 (Financial Vista), a desktop planning tool for personal finance. It is a side project of Matt's. Build it so that someone
@@ -108,7 +113,8 @@ src/
   Vista.Adapter.Plans/              the plan: its model, the starting figures, the budget math, the plan file
   Vista.Adapter.Updates/            update checks against the GitHub releases, through Velopack, and installing at quit
   Vista.Application.Desktop/        the Avalonia window, the wizard and budget views, the updates notice, the
-                                    installer's hooks, and the composition root (exe: Vista.exe)
+                                    installer's hooks, and the composition root (exe: Vista.exe); the icon, its
+                                    drawings and BuildIcon.cs in Assets/Icon
   Vista.Test.Unit/                  unit tests for all three
   .editorconfig                     house copy, see below
 ```

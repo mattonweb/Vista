@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Vista's icon from 32 pixels up: a gold coin with a V whose right arm rises into an arrow, for a
+       plan that looks forward. -->
+  <circle cx="128" cy="128" r="120" fill="#E39B22" />
+  <circle cx="128" cy="128" r="96" fill="#FFC93C" />
+  <polyline points="78,76 122,176 162,94" fill="none" stroke="#A35F00" stroke-width="30" stroke-miterlimit="8" />
+  <polygon points="190.76,108.03 133.24,79.97 180.41,56.25" fill="#A35F00" />
+</svg>
