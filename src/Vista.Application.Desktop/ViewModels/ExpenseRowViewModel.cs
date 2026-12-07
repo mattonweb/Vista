@@ -6,7 +6,7 @@ using Vista.Adapter.Plans.Contracts;
 using Vista.Application.Desktop.DTOs;
 
 /// <summary>
-/// One expense, as the wizard's expense steps edit it. CommunityToolkit.Mvvm's source generator requires the partial
+/// One expense, as the wizard's expense steps and the line editor edit it. CommunityToolkit.Mvvm's source generator requires the partial
 /// properties, which the screen binds both ways.
 /// </summary>
 internal sealed partial class ExpenseRowViewModel : ObservableObject
@@ -16,11 +16,15 @@ internal sealed partial class ExpenseRowViewModel : ObservableObject
     /// <summary>
     /// Initializes a new instance of the <see cref="ExpenseRowViewModel"/> class, for an expense not yet entered.
     /// </summary>
-    public ExpenseRowViewModel()
+    /// <param name="necessity">
+    /// Whether it starts as a need or a want: a need among the fixed expenses, a want among the variable ones.
+    /// </param>
+    public ExpenseRowViewModel(Necessity necessity)
     {
         this.Name = string.Empty;
         this.Frequency = Choices.For(PaymentFrequency.Monthly);
         this.DueMonth = Choices.For((MonthOfYear?)null);
+        this.Necessity = Choices.For(necessity);
     }
 
     /// <summary>
@@ -34,6 +38,7 @@ internal sealed partial class ExpenseRowViewModel : ObservableObject
         this.Amount = line.Amount.Dollars;
         this.Frequency = Choices.For(line.Frequency);
         this.DueMonth = Choices.For(line.DueMonth);
+        this.Necessity = Choices.For(line.Necessity);
     }
 
     #endregion Constructors
@@ -68,6 +73,19 @@ internal sealed partial class ExpenseRowViewModel : ObservableObject
     /// </summary>
     [ObservableProperty]
     public partial Choice<MonthOfYear?> DueMonth { get; set; }
+
+    /// <summary>
+    /// Gets or sets whether the expense is a need or a want. It counts only while <see cref="IsHousing"/> is
+    /// <see langword="false"/>.
+    /// </summary>
+    [ObservableProperty]
+    public partial Choice<Necessity> Necessity { get; set; }
+
+    /// <summary>
+    /// Gets a value indicating whether the row is the housing payment, which is always a need, so the screen does not
+    /// ask.
+    /// </summary>
+    public bool IsHousing { get; init; }
 
     /// <summary>
     /// Gets a value indicating whether the payment can have a due month: it is quarterly, twice a year or yearly. The
@@ -116,6 +134,7 @@ internal sealed partial class ExpenseRowViewModel : ObservableObject
             Amount = new Money(amount.Value),
             Frequency = this.Frequency.Value,
             DueMonth = this.TakesDueMonth ? this.DueMonth.Value : null,
+            Necessity = this.IsHousing ? Adapter.Plans.Contracts.Necessity.Need : this.Necessity.Value,
         };
     }
 

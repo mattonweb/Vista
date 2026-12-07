@@ -71,6 +71,7 @@ public sealed class BudgetViewModelTests
                         Name = new LineName("Rent"),
                         Amount = new Money(1000m),
                         Frequency = PaymentFrequency.Monthly,
+                        Necessity = Necessity.Need,
                     },
                 },
                 FixedExpenses = [],

@@ -170,6 +170,7 @@ public sealed class SummaryViewModelTests
             Name = new LineName(name),
             Amount = new Money(dollars),
             Frequency = PaymentFrequency.Monthly,
+            Necessity = Necessity.Need,
         };
     }
 

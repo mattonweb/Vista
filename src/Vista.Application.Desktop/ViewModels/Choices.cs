@@ -41,6 +41,13 @@ internal static class Choices
         new Choice<DeductionKind>(DeductionKind.Benefit, "Benefit"));
 
     /// <summary>
+    /// Gets whether an expense is a need or a want.
+    /// </summary>
+    public static IReadOnlyList<Choice<Necessity>> Necessities { get; } = ImmutableArray.Create(
+        new Choice<Necessity>(Necessity.Need, "Need"),
+        new Choice<Necessity>(Necessity.Want, "Want"));
+
+    /// <summary>
     /// Gets the month a quarterly, twice-a-year or yearly bill comes due, or none, to spread it evenly over the year.
     /// </summary>
     public static IReadOnlyList<Choice<MonthOfYear?>> DueMonths { get; } =
@@ -79,6 +86,16 @@ internal static class Choices
     public static Choice<DeductionKind> For(DeductionKind kind)
     {
         return DeductionKinds.First(choice => choice.Value == kind);
+    }
+
+    /// <summary>
+    /// Gets the entry for a need or a want.
+    /// </summary>
+    /// <param name="necessity">Need or want.</param>
+    /// <returns>The entry.</returns>
+    public static Choice<Necessity> For(Necessity necessity)
+    {
+        return Necessities.First(choice => choice.Value == necessity);
     }
 
     /// <summary>

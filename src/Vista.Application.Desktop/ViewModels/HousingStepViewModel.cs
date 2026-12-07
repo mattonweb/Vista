@@ -101,6 +101,7 @@ internal sealed partial class HousingStepViewModel : ObservableObject
                 Name = new LineName(RentName),
                 Amount = new Money(rent.Value),
                 Frequency = PaymentFrequency.Monthly,
+                Necessity = Necessity.Need,
             },
         };
     }

@@ -50,7 +50,7 @@ internal sealed class StarterBudgets : IStarterBudgets
                 Kind = HousingKind.Rent,
 
                 // Near the Census Bureau's American Community Survey median gross rent.
-                Payment = Line("Rent", 1400m, PaymentFrequency.Monthly),
+                Payment = Line("Rent", 1400m, PaymentFrequency.Monthly, Necessity.Need),
             },
             FixedExpenses = FixedExpenses(),
             VariableExpenses = VariableExpenses(),
@@ -141,20 +141,20 @@ internal sealed class StarterBudgets : IStarterBudgets
         [
 
             // Near the National Association of Insurance Commissioners' average renters premium.
-            Line("Renters insurance", 180m, PaymentFrequency.Yearly),
+            Line("Renters insurance", 180m, PaymentFrequency.Yearly, Necessity.Need),
 
             // Below the Energy Information Administration's average residential bill, since an apartment is smaller.
-            Line("Electricity", 130m, PaymentFrequency.Monthly),
-            Line("Natural gas", 60m, PaymentFrequency.Monthly),
-            Line("Water and sewer", 50m, PaymentFrequency.Monthly),
-            Line("Internet", 75m, PaymentFrequency.Monthly),
-            Line("Phone", 70m, PaymentFrequency.Monthly),
+            Line("Electricity", 130m, PaymentFrequency.Monthly, Necessity.Need),
+            Line("Natural gas", 60m, PaymentFrequency.Monthly, Necessity.Need),
+            Line("Water and sewer", 50m, PaymentFrequency.Monthly, Necessity.Need),
+            Line("Internet", 75m, PaymentFrequency.Monthly, Necessity.Need),
+            Line("Phone", 70m, PaymentFrequency.Monthly, Necessity.Need),
 
             // A six-month policy, as many insurers bill it.
-            Line("Car insurance", 900m, PaymentFrequency.TwiceAYear),
-            Line("Car payment", 0m, PaymentFrequency.Monthly),
-            Line("Student loan", 0m, PaymentFrequency.Monthly),
-            Line("Gym", 0m, PaymentFrequency.Monthly),
+            Line("Car insurance", 900m, PaymentFrequency.TwiceAYear, Necessity.Need),
+            Line("Car payment", 0m, PaymentFrequency.Monthly, Necessity.Need),
+            Line("Student loan", 0m, PaymentFrequency.Monthly, Necessity.Need),
+            Line("Gym", 0m, PaymentFrequency.Monthly, Necessity.Want),
         ];
     }
 
@@ -168,27 +168,27 @@ internal sealed class StarterBudgets : IStarterBudgets
         [
 
             // Near the Department of Agriculture's moderate-cost food plan for one adult.
-            Line("Groceries", 400m, PaymentFrequency.Monthly),
-            Line("Dining out", 200m, PaymentFrequency.Monthly),
-            Line("Fuel", 150m, PaymentFrequency.Monthly),
-            Line("Clothing", 80m, PaymentFrequency.Monthly),
-            Line("Personal care", 50m, PaymentFrequency.Monthly),
+            Line("Groceries", 400m, PaymentFrequency.Monthly, Necessity.Need),
+            Line("Dining out", 200m, PaymentFrequency.Monthly, Necessity.Want),
+            Line("Fuel", 150m, PaymentFrequency.Monthly, Necessity.Need),
+            Line("Clothing", 80m, PaymentFrequency.Monthly, Necessity.Need),
+            Line("Personal care", 50m, PaymentFrequency.Monthly, Necessity.Need),
 
             // Copays, prescriptions and what insurance does not cover. The Centers for Medicare and Medicaid Services
             // put out-of-pocket health spending near $1,400 a person a year; a young, healthy adult spends less.
-            Line("Medical (out of pocket)", 50m, PaymentFrequency.Monthly),
+            Line("Medical (out of pocket)", 50m, PaymentFrequency.Monthly, Necessity.Need),
 
             // Below the Bureau of Labor Statistics' household average for entertainment, which includes pets and
             // hobbies a renter starting out may not have.
-            Line("Entertainment", 100m, PaymentFrequency.Monthly),
+            Line("Entertainment", 100m, PaymentFrequency.Monthly, Necessity.Want),
 
             // Birthdays and holidays as one yearly sum, near the National Retail Federation's holiday gift surveys, due
             // in December, when most of it is spent.
-            DueLine("Gifts", 600m, PaymentFrequency.Yearly, new MonthOfYear(12)),
+            DueLine("Gifts", 600m, PaymentFrequency.Yearly, new MonthOfYear(12), Necessity.Want),
 
             // A personal choice, so it starts at zero for the person to enter their own.
-            Line("Giving", 0m, PaymentFrequency.Monthly),
-            Line("Miscellaneous", 150m, PaymentFrequency.Monthly),
+            Line("Giving", 0m, PaymentFrequency.Monthly, Necessity.Want),
+            Line("Miscellaneous", 150m, PaymentFrequency.Monthly, Necessity.Want),
         ];
     }
 
@@ -210,10 +210,17 @@ internal sealed class StarterBudgets : IStarterBudgets
     /// <param name="name">Its name.</param>
     /// <param name="dollars">One payment, in dollars.</param>
     /// <param name="frequency">How often it comes due.</param>
+    /// <param name="necessity">Whether it is a need or a want.</param>
     /// <returns>The line.</returns>
-    private static BudgetLine Line(string name, decimal dollars, PaymentFrequency frequency)
+    private static BudgetLine Line(string name, decimal dollars, PaymentFrequency frequency, Necessity necessity)
     {
-        return new BudgetLine { Name = new LineName(name), Amount = new Money(dollars), Frequency = frequency };
+        return new BudgetLine
+        {
+            Name = new LineName(name),
+            Amount = new Money(dollars),
+            Frequency = frequency,
+            Necessity = necessity,
+        };
     }
 
     /// <summary>
@@ -223,8 +230,14 @@ internal sealed class StarterBudgets : IStarterBudgets
     /// <param name="dollars">One payment, in dollars.</param>
     /// <param name="frequency">How often it comes due: quarterly, twice a year or yearly.</param>
     /// <param name="due">A month it comes due.</param>
+    /// <param name="necessity">Whether it is a need or a want.</param>
     /// <returns>The line.</returns>
-    private static BudgetLine DueLine(string name, decimal dollars, PaymentFrequency frequency, MonthOfYear due)
+    private static BudgetLine DueLine(
+        string name,
+        decimal dollars,
+        PaymentFrequency frequency,
+        MonthOfYear due,
+        Necessity necessity)
     {
         return new BudgetLine
         {
@@ -232,6 +245,7 @@ internal sealed class StarterBudgets : IStarterBudgets
             Amount = new Money(dollars),
             Frequency = frequency,
             DueMonth = due,
+            Necessity = necessity,
         };
     }
 

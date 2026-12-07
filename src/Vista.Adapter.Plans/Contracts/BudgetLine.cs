@@ -27,4 +27,10 @@ public sealed record BudgetLine
     /// monthly or more often has no due month, and one set on it is ignored.
     /// </summary>
     public MonthOfYear? DueMonth { get; init; }
+
+    /// <summary>
+    /// Gets whether the expense is a need or a want. The housing payment is always counted as a need, whatever it
+    /// holds here.
+    /// </summary>
+    required public Necessity Necessity { get; init; }
 }

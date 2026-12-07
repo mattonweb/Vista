@@ -2,13 +2,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Vista.Application.Desktop.ViewModels"
              xmlns:views="using:Vista.Application.Desktop.Views"
+             xmlns:dtos="using:Vista.Application.Desktop.DTOs"
              x:Class="Vista.Application.Desktop.Views.BudgetView"
              x:DataType="vm:BudgetViewModel"
              Background="{DynamicResource VistaSurfaceBackground}">
   <!--
     The open plan. The budget page is a short report: the plan's name, who it is for and when its budget starts, a
-    headline card with what is left over each month, and a card for each group of lines with its total. A group's card
-    opens the details at that group: the budget line by line. A line's pencil, or a section's Add button, opens an
+    headline card with what is left over each month, a card for each group of lines with its total, and a card that
+    compares needs, wants and savings with the 50-30-20 guide. A group's card opens the details at that group: the budget line by line. A line's pencil, or a section's Add button, opens an
     editor over the details; Save writes the plan's file at once.
   -->
   <UserControl.Styles>
@@ -93,6 +94,18 @@
       <Setter Property="FontSize" Value="15" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <Style Selector="Border.split">
+      <Setter Property="Background" Value="{DynamicResource VistaCardBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VistaCardBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="16,12" />
+    </Style>
+    <Style Selector="Border.split ProgressBar">
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="8" />
+      <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBlock.chevron">
       <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
@@ -184,6 +197,31 @@
             </StackPanel>
           </DockPanel>
         </Button>
+        <Border Classes="split" IsVisible="{Binding Report.IsSplitShown}">
+          <StackPanel Spacing="8">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="groupName" Text="50/30/20 check" />
+              <TextBlock Classes="note"
+                         Text="A common guide: half of pay after tax for needs, 30% for wants and 20% for savings." />
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Report.Split}" AutomationProperties.Name="50/30/20 check">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="dtos:SplitRow">
+                  <Grid ColumnDefinitions="80,*,64,84,110" ColumnSpacing="12" Margin="0,4">
+                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <ProgressBar Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding Bar}" />
+                    <TextBlock Grid.Column="2" Text="{Binding Share}" HorizontalAlignment="Right"
+                               VerticalAlignment="Center" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="3" Classes="note" Text="{Binding Guide}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="4" Text="{Binding Amount}" HorizontalAlignment="Right"
+                               VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="note" Text="{Binding Report.SplitNote}" />
+          </StackPanel>
+        </Border>
         <Button HorizontalAlignment="Center" Margin="0,4,0,0" Content="See every line"
                 Command="{Binding ShowDetailsCommand}" CommandParameter="{x:Static vm:BudgetGroup.Income}" />
       </StackPanel>
@@ -217,7 +255,7 @@
           <ContentControl Content="{Binding Editor.Row, FallbackValue={x:Null}}">
             <ContentControl.DataTemplates>
               <DataTemplate DataType="vm:ExpenseRowViewModel">
-                <Grid Classes="fields" ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                <Grid Classes="fields" ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
                   <TextBlock Text="Name" />
                   <TextBox Grid.Column="1" Text="{Binding Name}" AutomationProperties.Name="Name" />
                   <TextBlock Grid.Row="1" Text="Amount" />
@@ -226,8 +264,14 @@
                   <TextBlock Grid.Row="2" Text="How often" />
                   <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{x:Static vm:Choices.Frequencies}"
                             SelectedItem="{Binding Frequency}" AutomationProperties.Name="How often" />
-                  <TextBlock Grid.Row="3" Text="Due in" IsVisible="{Binding TakesDueMonth}" />
-                  <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{x:Static vm:Choices.DueMonths}"
+                  <!-- Housing is always a need, so its editor does not ask. -->
+                  <TextBlock Grid.Row="3" Text="Need or want" IsVisible="{Binding !IsHousing}" />
+                  <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{x:Static vm:Choices.Necessities}"
+                            SelectedItem="{Binding Necessity}" IsVisible="{Binding !IsHousing}"
+                            AutomationProperties.Name="Need or want" />
+                  <!-- Last, so that while it is hidden its row leaves no gap between the others. -->
+                  <TextBlock Grid.Row="4" Text="Due in" IsVisible="{Binding TakesDueMonth}" />
+                  <ComboBox Grid.Row="4" Grid.Column="1" ItemsSource="{x:Static vm:Choices.DueMonths}"
                             SelectedItem="{Binding DueMonth}" IsVisible="{Binding TakesDueMonth}"
                             AutomationProperties.Name="Due in" />
                 </Grid>

@@ -110,12 +110,12 @@ internal sealed partial class WizardViewModel : ObservableObject
     /// <summary>
     /// Gets the fixed expenses step.
     /// </summary>
-    public ExpenseListViewModel FixedExpenses { get; } = new ExpenseListViewModel();
+    public ExpenseListViewModel FixedExpenses { get; } = new ExpenseListViewModel(Necessity.Need);
 
     /// <summary>
     /// Gets the variable expenses step.
     /// </summary>
-    public ExpenseListViewModel VariableExpenses { get; } = new ExpenseListViewModel();
+    public ExpenseListViewModel VariableExpenses { get; } = new ExpenseListViewModel(Necessity.Want);
 
     /// <summary>
     /// Gets the step shown.

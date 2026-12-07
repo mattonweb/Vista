@@ -9,7 +9,9 @@ Phase 1 is one monthly budget for a working household that rents. On first launc
 plan is for, then walks through paychecks and deductions, rent, fixed expenses and variable expenses, each starting
 from a typical US figure the person can change, and ends with a review of every line. The budget page then sums the
 budget up as a short report: what is left over each month, beside take-home pay, expenses and what is saved from
-pay, and a card each for income, fixed expenses and variable expenses with its total. A card opens the details,
+pay, a card each for income, fixed expenses and variable expenses with its total, and a 50/30/20 check: how pay
+after tax divides between needs, wants and savings, beside the common guide of half, 30 percent and 20 percent. Each
+expense is marked as a need or a want; housing is always a need. A group's card opens the details,
 which give every line as a month's and a year's worth; a line's pencil opens an editor to change or remove it, each
 section can add a line, and every change is saved to the plan's file at once. Deductions from pay can be a
 percentage or a set amount, such as a health insurance premium; a percentage can come from everyone's pay or from

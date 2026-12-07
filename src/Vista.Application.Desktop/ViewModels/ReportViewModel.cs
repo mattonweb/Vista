@@ -4,10 +4,12 @@ using System;
 using System.Collections.Immutable;
 using System.Linq;
 using Vista.Adapter.Plans.Contracts;
+using Vista.Application.Desktop.DTOs;
 
 /// <summary>
 /// The budget page: a budget summed up as a short report. A headline gives what is left over each month, and a card
-/// for each group of lines gives its total; the details give every line.
+/// for each group of lines gives its total, and a last card compares the budget with the 50-30-20 guide; the details
+/// give every line.
 /// </summary>
 internal sealed class ReportViewModel
 {
@@ -34,6 +36,15 @@ internal sealed class ReportViewModel
         this.FixedNote = GroupNote(summary.FixedShareOfExpenses, [summary.Housing, .. summary.FixedExpenses]);
         this.VariableTotal = Formats.Money(summary.VariableTotal.Monthly);
         this.VariableNote = GroupNote(summary.VariableShareOfExpenses, summary.VariableExpenses);
+        SpendingSplit split = summary.Split;
+        this.Split =
+        [
+            Part(split.Needs, 50),
+            Part(split.Wants, 30),
+            Part(split.Savings, 20),
+        ];
+        this.SplitNote = SplitNoteText(split.AfterTaxPay.Monthly, leftOver);
+        this.IsSplitShown = split.AfterTaxPay.Monthly.Dollars > 0m;
     }
 
     #endregion Constructors
@@ -105,6 +116,21 @@ internal sealed class ReportViewModel
     /// </summary>
     public string VariableNote { get; }
 
+    /// <summary>
+    /// Gets the 50-30-20 check: needs, wants and savings, each with its share of pay after tax and the guide's.
+    /// </summary>
+    public ImmutableArray<SplitRow> Split { get; }
+
+    /// <summary>
+    /// Gets the 50-30-20 card's note: what the shares are of, and what the savings include.
+    /// </summary>
+    public string SplitNote { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the 50-30-20 card is shown: only when there is pay after tax to divide.
+    /// </summary>
+    public bool IsSplitShown { get; }
+
     #endregion Properties
 
     #region Private Methods
@@ -119,6 +145,44 @@ internal sealed class ReportViewModel
         string grossPay = Formats.Money(summary.GrossPay.Monthly);
         Percentage? share = summary.TakeHomeShareOfGrossPay;
         return share is null ? $"{grossPay} gross pay" : $"{Formats.Share(share)} of {grossPay} gross pay";
+    }
+
+    /// <summary>
+    /// Gets one part of the 50-30-20 check.
+    /// </summary>
+    /// <param name="part">The part: needs, wants or savings.</param>
+    /// <param name="guide">The guide's share for the part, in percent.</param>
+    /// <returns>The row.</returns>
+    private static SplitRow Part(SummaryLine part, int guide)
+    {
+        decimal percent = part.Share?.Percent ?? 0m;
+        return new SplitRow
+        {
+            Label = part.Name.Value,
+            Amount = Formats.Money(part.Amount.Monthly),
+            Share = Formats.Share(part.Share),
+            Guide = $"guide {guide}%",
+            Bar = (double)Math.Min(percent, 100m),
+        };
+    }
+
+    /// <summary>
+    /// Gets the 50-30-20 card's note.
+    /// </summary>
+    /// <param name="afterTaxPay">A month's pay after tax.</param>
+    /// <param name="leftOver">What a month leaves over, or the shortfall when it is negative.</param>
+    /// <returns>
+    /// The note, such as Shares of $8,356.40 a month after tax. Savings include the $3,472.07 left over.
+    /// </returns>
+    private static string SplitNoteText(Money afterTaxPay, Money leftOver)
+    {
+        string of = $"Shares of {Formats.Money(afterTaxPay)} a month after tax.";
+        if (leftOver.Dollars < 0m)
+        {
+            return $"{of} Savings are less the {Formats.Money(new Money(-leftOver.Dollars))} the budget is short.";
+        }
+
+        return $"{of} Savings include the {Formats.Money(leftOver)} left over.";
     }
 
     /// <summary>

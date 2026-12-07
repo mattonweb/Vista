@@ -37,7 +37,7 @@ internal static class BudgetEdits
             LineKind.FixedDeduction =>
                 new FixedDeductionRowViewModel(income.FixedDeductions[line.Index]),
             LineKind.Housing =>
-                new ExpenseRowViewModel(budget.Housing.Payment),
+                new ExpenseRowViewModel(budget.Housing.Payment) { IsHousing = true },
             LineKind.FixedExpense =>
                 new ExpenseRowViewModel(budget.FixedExpenses[line.Index]),
             LineKind.VariableExpense =>
@@ -63,8 +63,10 @@ internal static class BudgetEdits
                 new DeductionRowViewModel(),
             LineKind.FixedDeduction =>
                 new FixedDeductionRowViewModel(),
-            LineKind.FixedExpense or LineKind.VariableExpense =>
-                new ExpenseRowViewModel(),
+            LineKind.FixedExpense =>
+                new ExpenseRowViewModel(Necessity.Need),
+            LineKind.VariableExpense =>
+                new ExpenseRowViewModel(Necessity.Want),
             _ =>
                 throw new ArgumentOutOfRangeException(nameof(kind), kind, "That kind of line cannot be added."),
         };

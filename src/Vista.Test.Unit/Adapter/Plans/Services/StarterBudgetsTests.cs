@@ -176,6 +176,31 @@ public sealed class StarterBudgetsTests
             "ForRenter should throw ArgumentNullException when the household is null.");
     }
 
+    /// <summary>
+    /// Unit test to verify that the starting expenses are marked as needs or wants, whatever group they are in.
+    /// </summary>
+    [TestMethod]
+    public void ForRenter_AnyHousehold_MarksEachExpenseAsNeedOrWant()
+    {
+        // Arrange (Given)
+        Household household = new Household { People = [Person("Alex", HouseholdRole.Self)] };
+
+        // Act (When)
+        Budget budget = this._starters!.ForRenter(household, new BudgetMonth(2027, 1));
+        BudgetLine groceries = budget.VariableExpenses.First(line => line.Name.Value == "Groceries");
+        BudgetLine gym = budget.FixedExpenses.First(line => line.Name.Value == "Gym");
+
+        // Assert (Then)
+        Assert.AreEqual(
+            Necessity.Need,
+            groceries.Necessity,
+            "Groceries should be a need, though they are a variable expense.");
+        Assert.AreEqual(
+            Necessity.Want,
+            gym.Necessity,
+            "A gym should be a want, though it is a fixed expense.");
+    }
+
     #endregion Public Methods
 
     #region Private Methods

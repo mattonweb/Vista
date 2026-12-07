@@ -172,6 +172,7 @@ public sealed class BudgetCalculatorMonthTests
             Name = new LineName("Phone"),
             Amount = new Money(70m),
             Frequency = PaymentFrequency.Monthly,
+            Necessity = Necessity.Need,
             DueMonth = new MonthOfYear(5),
         };
         Budget budget = BudgetWith([phone]);
@@ -260,6 +261,7 @@ public sealed class BudgetCalculatorMonthTests
             Name = new LineName(name),
             Amount = new Money(dollars),
             Frequency = frequency,
+            Necessity = Necessity.Need,
             DueMonth = due,
         };
     }

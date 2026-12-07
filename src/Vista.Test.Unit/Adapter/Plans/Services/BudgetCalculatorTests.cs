@@ -418,7 +418,13 @@ public sealed class BudgetCalculatorTests
     /// <returns>The line.</returns>
     private static BudgetLine Line(string name, decimal dollars, PaymentFrequency frequency)
     {
-        return new BudgetLine { Name = new LineName(name), Amount = new Money(dollars), Frequency = frequency };
+        return new BudgetLine
+        {
+            Name = new LineName(name),
+            Amount = new Money(dollars),
+            Frequency = frequency,
+            Necessity = Necessity.Need,
+        };
     }
 
     #endregion Private Methods

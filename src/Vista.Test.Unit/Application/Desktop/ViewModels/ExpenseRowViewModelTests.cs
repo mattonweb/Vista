@@ -19,7 +19,7 @@ public sealed class ExpenseRowViewModelTests
     [TestInitialize]
     public void TestInitialize()
     {
-        this._row = new ExpenseRowViewModel
+        this._row = new ExpenseRowViewModel(Necessity.Need)
         {
             Name = "Car insurance",
             Amount = 600m,

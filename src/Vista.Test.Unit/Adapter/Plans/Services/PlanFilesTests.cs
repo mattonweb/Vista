@@ -85,6 +85,14 @@ public sealed class PlanFilesTests
             plan.Budget.FixedExpenses[0],
             opening.Plan.Budget.FixedExpenses[0],
             "A bill's due month should read back as saved.");
+        Assert.AreEqual(
+            plan.Budget.FixedExpenses[1],
+            opening.Plan.Budget.FixedExpenses[1],
+            "A fixed expense marked as a want should read back as saved.");
+        Assert.AreEqual(
+            plan.Budget.VariableExpenses[0],
+            opening.Plan.Budget.VariableExpenses[0],
+            "A variable expense marked as a need should read back as saved.");
     }
 
     /// <summary>
@@ -113,6 +121,46 @@ public sealed class PlanFilesTests
             text,
             "\"starts\": \"2027-01\"",
             "The starting month should be written as year and month.");
+        Assert.HasCount(
+            3,
+            Regex.Matches(text, "\"necessity\"", RegexOptions.None, TimeSpan.FromSeconds(1)),
+            "Each expense but the rent should say whether it is a need or a want.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a format 1 file written before expenses were marked as needs or wants still opens,
+    /// with each fixed expense read as a need and each variable one as a want.
+    /// </summary>
+    [TestMethod]
+    public async Task OpenAsync_FileWithoutNecessity_ReadsFixedAsNeedAndVariableAsWant()
+    {
+        // Arrange (Given)
+        await this._files!.SaveAsync(Location, Sample());
+        string text = await this._fileSystem!.File.ReadAllTextAsync(Location.Value);
+        string older = Regex.Replace(
+            text,
+            ",\\s*\"necessity\": \"[a-z]+\"",
+            string.Empty,
+            RegexOptions.None,
+            TimeSpan.FromSeconds(1));
+        await this._fileSystem.File.WriteAllTextAsync(Location.Value, older);
+
+        // Act (When)
+        PlanOpening opening = await this._files.OpenAsync(Location);
+
+        // Assert (Then)
+        Assert.DoesNotContain(
+            "necessity",
+            older,
+            "The test file should leave out needs and wants, as an older file does.");
+        Assert.AreEqual(
+            Necessity.Need,
+            opening.Plan!.Budget.FixedExpenses[1].Necessity,
+            "A fixed expense without one should be read as a need.");
+        Assert.AreEqual(
+            Necessity.Want,
+            opening.Plan.Budget.VariableExpenses[0].Necessity,
+            "A variable expense without one should be read as a want.");
     }
 
     /// <summary>
@@ -258,7 +306,8 @@ public sealed class PlanFilesTests
     #region Private Methods
 
     /// <summary>
-    /// Gets an invented plan.
+    /// Gets an invented plan. Its fixed expenses hold a want and its variable expenses a need, the opposite of what a
+    /// line without one is read as.
     /// </summary>
     /// <returns>The plan.</returns>
     private static Plan Sample()
@@ -268,6 +317,7 @@ public sealed class PlanFilesTests
             Name = new LineName("Rent"),
             Amount = new Money(1000m),
             Frequency = PaymentFrequency.Monthly,
+            Necessity = Necessity.Need,
         };
         return new Plan
         {
@@ -332,10 +382,27 @@ public sealed class PlanFilesTests
                         Name = new LineName("Car insurance"),
                         Amount = new Money(600m),
                         Frequency = PaymentFrequency.TwiceAYear,
+                        Necessity = Necessity.Need,
                         DueMonth = new MonthOfYear(3),
                     },
+                    new BudgetLine
+                    {
+                        Name = new LineName("Streaming"),
+                        Amount = new Money(15m),
+                        Frequency = PaymentFrequency.Monthly,
+                        Necessity = Necessity.Want,
+                    },
                 ],
-                VariableExpenses = [],
+                VariableExpenses =
+                [
+                    new BudgetLine
+                    {
+                        Name = new LineName("Groceries"),
+                        Amount = new Money(300m),
+                        Frequency = PaymentFrequency.Monthly,
+                        Necessity = Necessity.Need,
+                    },
+                ],
             },
         };
     }

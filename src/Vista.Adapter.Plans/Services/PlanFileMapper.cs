@@ -41,9 +41,13 @@ internal static class PlanFileMapper
                 Paychecks = [.. income.Paychecks.Select(ToEntry)],
                 Deductions = [.. income.Deductions.Select(ToEntry)],
                 FixedDeductions = [.. income.FixedDeductions.Select(ToEntry)],
-                Housing = new HousingEntry { Kind = budget.Housing.Kind, Payment = ToEntry(budget.Housing.Payment) },
-                FixedExpenses = [.. budget.FixedExpenses.Select(ToEntry)],
-                VariableExpenses = [.. budget.VariableExpenses.Select(ToEntry)],
+                Housing = new HousingEntry
+                {
+                    Kind = budget.Housing.Kind,
+                    Payment = ToEntry(budget.Housing.Payment, null),
+                },
+                FixedExpenses = [.. budget.FixedExpenses.Select(line => ToEntry(line, line.Necessity))],
+                VariableExpenses = [.. budget.VariableExpenses.Select(line => ToEntry(line, line.Necessity))],
             },
         };
     }
@@ -74,9 +78,17 @@ internal static class PlanFileMapper
                     Deductions = Present(budget.Deductions).Select(ToDeduction).ToImmutableArray(),
                     FixedDeductions = Optional(budget.FixedDeductions).Select(ToFixedDeduction).ToImmutableArray(),
                 },
-                Housing = new Housing { Kind = budget.Housing.Kind, Payment = ToLine(budget.Housing.Payment) },
-                FixedExpenses = Present(budget.FixedExpenses).Select(ToLine).ToImmutableArray(),
-                VariableExpenses = Present(budget.VariableExpenses).Select(ToLine).ToImmutableArray(),
+                Housing = new Housing
+                {
+                    Kind = budget.Housing.Kind,
+                    Payment = ToLine(budget.Housing.Payment, Necessity.Need),
+                },
+                FixedExpenses = Present(budget.FixedExpenses)
+                    .Select(entry => ToLine(entry, Necessity.Need))
+                    .ToImmutableArray(),
+                VariableExpenses = Present(budget.VariableExpenses)
+                    .Select(entry => ToLine(entry, Necessity.Want))
+                    .ToImmutableArray(),
             },
         };
     }
@@ -175,8 +187,11 @@ internal static class PlanFileMapper
     /// Gets a budget line in the file's shape.
     /// </summary>
     /// <param name="line">The line.</param>
+    /// <param name="necessity">
+    /// Whether it is a need or a want; <see langword="null"/> to leave it out, as for housing.
+    /// </param>
     /// <returns>The entry.</returns>
-    private static LineEntry ToEntry(BudgetLine line)
+    private static LineEntry ToEntry(BudgetLine line, Necessity? necessity)
     {
         return new LineEntry
         {
@@ -184,6 +199,7 @@ internal static class PlanFileMapper
             Amount = line.Amount.Dollars,
             Frequency = line.Frequency,
             DueMonth = line.DueMonth is MonthOfYear due ? due.Month : null,
+            Necessity = necessity,
         };
     }
 
@@ -257,8 +273,11 @@ internal static class PlanFileMapper
     /// Gets the budget line a file entry holds.
     /// </summary>
     /// <param name="entry">The entry.</param>
+    /// <param name="usual">
+    /// Whether the line is a need or a want when the entry does not say, as one written before format 1 held it.
+    /// </param>
     /// <returns>The line.</returns>
-    private static BudgetLine ToLine(LineEntry entry)
+    private static BudgetLine ToLine(LineEntry entry, Necessity usual)
     {
         ArgumentNullException.ThrowIfNull(entry);
         return new BudgetLine
@@ -267,6 +286,7 @@ internal static class PlanFileMapper
             Amount = new Money(entry.Amount),
             Frequency = Known(entry.Frequency),
             DueMonth = entry.DueMonth is int due ? new MonthOfYear(due) : null,
+            Necessity = Known(entry.Necessity ?? usual),
         };
     }
 

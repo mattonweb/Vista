@@ -16,9 +16,11 @@ internal sealed partial class ExpenseListViewModel
     /// <summary>
     /// Initializes a new instance of the <see cref="ExpenseListViewModel"/> class, with no expenses.
     /// </summary>
-    public ExpenseListViewModel()
+    /// <param name="usual">Whether an expense added to the list starts as a need or a want.</param>
+    public ExpenseListViewModel(Necessity usual)
     {
         this.Expenses = new TrackedRows<ExpenseRowViewModel>();
+        this.Usual = usual;
     }
 
     #endregion Constructors
@@ -29,6 +31,11 @@ internal sealed partial class ExpenseListViewModel
     /// Gets the expenses.
     /// </summary>
     public TrackedRows<ExpenseRowViewModel> Expenses { get; }
+
+    /// <summary>
+    /// Gets whether an expense added to the list starts as a need or a want.
+    /// </summary>
+    public Necessity Usual { get; }
 
     /// <summary>
     /// Gets what keeps the step from being finished, or an empty string when nothing does.
@@ -77,7 +84,7 @@ internal sealed partial class ExpenseListViewModel
     [RelayCommand]
     private void AddExpense()
     {
-        this.Expenses.Add(new ExpenseRowViewModel());
+        this.Expenses.Add(new ExpenseRowViewModel(this.Usual));
     }
 
     /// <summary>

@@ -32,12 +32,7 @@ internal sealed class BudgetCalculator : IBudgetCalculator
         decimal deducted = income.Deductions.Sum(deduction => Taken(deduction, income))
             + income.FixedDeductions.Sum(deduction => Yearly(deduction.Amount, deduction.Frequency));
         decimal takeHomePay = grossPay - deducted;
-        decimal savedFromPay = income.Deductions
-            .Where(deduction => deduction.Kind == DeductionKind.Savings)
-            .Sum(deduction => Taken(deduction, income))
-            + income.FixedDeductions
-                .Where(deduction => deduction.Kind == DeductionKind.Savings)
-                .Sum(deduction => Yearly(deduction.Amount, deduction.Frequency));
+        decimal savedFromPay = DeductedAs(income, DeductionKind.Savings);
         BudgetLine housing = budget.Housing.Payment;
         decimal housingCost = Yearly(housing);
         decimal fixedTotal = housingCost + budget.FixedExpenses.Sum(Yearly);
@@ -72,6 +67,7 @@ internal sealed class BudgetCalculator : IBudgetCalculator
             VariableShareOfExpenses = ShareOf(variableTotal, expenseTotal),
             ExpenseTotal = Amount(expenseTotal),
             Difference = Amount(takeHomePay - expenseTotal),
+            Split = Split(budget, grossPay),
             HousingShareOfGrossPay = ShareOf(housingCost, grossPay),
             Months = months,
             TightestMonth = months.OrderBy(month => month.Difference.Dollars).First(),
@@ -207,6 +203,61 @@ internal sealed class BudgetCalculator : IBudgetCalculator
             .Where(paycheck => earner is null || paycheck.Earner == earner)
             .Sum(paycheck => Yearly(paycheck.GrossPay, paycheck.Frequency));
         return Share(grossPay, deduction.Rate);
+    }
+
+    /// <summary>
+    /// Gets a year's worth of every deduction of one kind, whether a share of pay or a set amount.
+    /// </summary>
+    /// <param name="income">The paychecks and their deductions.</param>
+    /// <param name="kind">The kind.</param>
+    /// <returns>The year's worth, in dollars, unrounded.</returns>
+    private static decimal DeductedAs(Income income, DeductionKind kind)
+    {
+        decimal shares = income.Deductions
+            .Where(deduction => deduction.Kind == kind)
+            .Sum(deduction => Taken(deduction, income));
+        decimal setAmounts = income.FixedDeductions
+            .Where(deduction => deduction.Kind == kind)
+            .Sum(deduction => Yearly(deduction.Amount, deduction.Frequency));
+        return shares + setAmounts;
+    }
+
+    /// <summary>
+    /// Gets a year's worth of every expense apart from housing that is marked as a need, or as a want.
+    /// </summary>
+    /// <param name="budget">The budget.</param>
+    /// <param name="necessity">Need or want.</param>
+    /// <returns>The year's worth, in dollars, unrounded.</returns>
+    private static decimal Marked(Budget budget, Necessity necessity)
+    {
+        return budget.FixedExpenses
+            .Concat(budget.VariableExpenses)
+            .Where(line => line.Necessity == necessity)
+            .Sum(Yearly);
+    }
+
+    /// <summary>
+    /// Gets how pay after tax divides between needs, wants and savings. Savings are what is left of pay after tax
+    /// once the needs and wants are paid: the savings deductions and whatever the budget leaves over.
+    /// </summary>
+    /// <param name="budget">The budget.</param>
+    /// <param name="grossPay">The year's gross pay of every paycheck, in dollars.</param>
+    /// <returns>The split.</returns>
+    private static SpendingSplit Split(Budget budget, decimal grossPay)
+    {
+        Income income = budget.Income;
+        decimal afterTaxPay = grossPay - DeductedAs(income, DeductionKind.Tax);
+        decimal needs = Yearly(budget.Housing.Payment)
+            + DeductedAs(income, DeductionKind.Benefit)
+            + Marked(budget, Necessity.Need);
+        decimal wants = Marked(budget, Necessity.Want);
+        return new SpendingSplit
+        {
+            AfterTaxPay = Amount(afterTaxPay),
+            Needs = Line(new LineName("Needs"), needs, afterTaxPay),
+            Wants = Line(new LineName("Wants"), wants, afterTaxPay),
+            Savings = Line(new LineName("Savings"), afterTaxPay - needs - wants, afterTaxPay),
+        };
     }
 
     /// <summary>

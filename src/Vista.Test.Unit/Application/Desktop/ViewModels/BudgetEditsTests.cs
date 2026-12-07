@@ -98,7 +98,7 @@ public sealed class BudgetEditsTests
     {
         // Arrange (Given)
         Budget budget = Sample();
-        ExpenseRowViewModel row = new ExpenseRowViewModel { Name = "Gym" };
+        ExpenseRowViewModel row = new ExpenseRowViewModel(Necessity.Want) { Name = "Gym" };
 
         // Act (When)
         Budget? changed = BudgetEdits.Apply(budget, LineKind.FixedExpense, null, row);
@@ -107,6 +107,60 @@ public sealed class BudgetEditsTests
         Assert.IsNull(
             changed,
             "An expense without an amount should not be added.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a new variable expense starts as a want and a new fixed one as a need.
+    /// </summary>
+    [TestMethod]
+    public void NewRow_Expenses_StartAsUsualForTheirGroup()
+    {
+        // Arrange (Given)
+        LineKind fixedKind = LineKind.FixedExpense;
+        LineKind variableKind = LineKind.VariableExpense;
+
+        // Act (When)
+        ExpenseRowViewModel fixedRow = (ExpenseRowViewModel)BudgetEdits.NewRow(fixedKind);
+        ExpenseRowViewModel variableRow = (ExpenseRowViewModel)BudgetEdits.NewRow(variableKind);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            Necessity.Need,
+            fixedRow.Necessity.Value,
+            "A new fixed expense should start as a need.");
+        Assert.AreEqual(
+            Necessity.Want,
+            variableRow.Necessity.Value,
+            "A new variable expense should start as a want.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that the rent's row does not ask whether it is a need or a want, and saves as a need.
+    /// </summary>
+    [TestMethod]
+    public void RowFor_Rent_IsHousingAndSavesAsNeed()
+    {
+        // Arrange (Given)
+        Budget budget = Sample();
+        LineRef rent = new LineRef { Kind = LineKind.Housing, Index = 0 };
+
+        ExpenseRowViewModel row = (ExpenseRowViewModel)BudgetEdits.RowFor(budget, rent);
+        row.Necessity = Choices.For(Necessity.Want);
+
+        // Act (When)
+        BudgetLine? saved = row.ToLine();
+
+        // Assert (Then)
+        Assert.IsTrue(
+            row.IsHousing,
+            "The rent's row should be marked as housing, so the editor does not ask.");
+        Assert.IsNotNull(
+            saved,
+            "The rent's row should be complete.");
+        Assert.AreEqual(
+            Necessity.Need,
+            saved.Necessity,
+            "The rent should always be saved as a need.");
     }
 
     #endregion Public Methods
@@ -165,6 +219,7 @@ public sealed class BudgetEditsTests
             Name = new LineName(name),
             Amount = new Money(dollars),
             Frequency = PaymentFrequency.Monthly,
+            Necessity = Necessity.Need,
         };
     }
 

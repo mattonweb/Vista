@@ -57,8 +57,9 @@ ones into the files.
 - **Where the data is stored: a plan file** (Matt, 2026-12-06). One plan is one JSON document, extension `.vista`,
   written with System.Text.Json (part of .NET 10, no package) by `Vista.Adapter.Plans`. The file carries a `format`
   number, now **1**; Vista refuses a file with a higher number rather than misread it. A field added to format 1 after
-  files were first written is optional when read (`fixedDeductions`, a line's `dueMonth` and a deduction's `earner`,
-  all 2026-12-06), so every earlier format 1 file still opens; a change an older file cannot be read under raises the
+  files were first written is optional when read (`fixedDeductions`, a line's `dueMonth`, a deduction's `earner` and
+  an expense's `necessity`, all 2026-12-06; an expense without a `necessity` is read as a need when fixed and a want
+  when variable), so every earlier format 1 file still opens; a change an older file cannot be read under raises the
   number. The person chooses where the file goes in the Save dialog; Vista keeps no copy and no list of recent files.
   A person's own plan never belongs in this repository, and `.gitignore` ignores `*.vista` as a guard. No import or
   export format is chosen.

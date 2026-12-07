@@ -114,6 +114,78 @@ public sealed class ReportViewModelTests
             "No month should be named when every month is alike.");
     }
 
+    /// <summary>
+    /// Unit test to verify that the 50-30-20 check gives each part's share of pay after tax beside the guide's, and
+    /// says the savings include what is left over.
+    /// </summary>
+    [TestMethod]
+    public void Split_MoneyLeftOver_GivesSharesBesideTheGuide()
+    {
+        // Arrange (Given)
+        BudgetSummary summary = Summarize(1000m);
+
+        // Act (When)
+        ReportViewModel report = new ReportViewModel(summary);
+
+        // Assert (Then)
+        Assert.HasCount(
+            3,
+            report.Split,
+            "The check should have needs, wants and savings.");
+        Assert.AreEqual(
+            "$1,430.00",
+            report.Split[0].Amount,
+            "Needs should be $1,000 rent, $300 groceries and the $130 premium.");
+        Assert.AreEqual(
+            "30.6%",
+            report.Split[0].Share,
+            "$1,430 of $4,680 after tax should be 30.6%.");
+        Assert.AreEqual(
+            "guide 50%",
+            report.Split[0].Guide,
+            "The guide's share for needs should be half.");
+        Assert.AreEqual(
+            "69.4%",
+            report.Split[2].Share,
+            "The $260 401(k) and the $2,990 left over should be 69.4% of pay after tax.");
+        Assert.AreEqual(
+            "Shares of $4,680.00 a month after tax. Savings include the $2,990.00 left over.",
+            report.SplitNote,
+            "The note should say what the shares are of and what the savings include.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a budget that falls short fills the needs bar no further than full, gives savings no
+    /// share, and says what the savings are less.
+    /// </summary>
+    [TestMethod]
+    public void Split_ExpensesAboveTakeHomePay_HoldsBarAndSaysShort()
+    {
+        // Arrange (Given)
+        BudgetSummary summary = Summarize(5000m);
+
+        // Act (When)
+        ReportViewModel report = new ReportViewModel(summary);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            "116.0%",
+            report.Split[0].Share,
+            "$5,430 of needs against $4,680 after tax should be 116.0%.");
+        Assert.AreEqual(
+            100d,
+            report.Split[0].Bar,
+            "The needs bar should fill no further than full.");
+        Assert.AreEqual(
+            string.Empty,
+            report.Split[2].Share,
+            "Savings below zero should show no share.");
+        Assert.AreEqual(
+            "Shares of $4,680.00 a month after tax. Savings are less the $1,010.00 the budget is short.",
+            report.SplitNote,
+            "The note should say the shortfall comes out of savings.");
+    }
+
     #endregion Public Methods
 
     #region Private Methods
@@ -176,6 +248,7 @@ public sealed class ReportViewModelTests
             Name = new LineName(name),
             Amount = new Money(dollars),
             Frequency = PaymentFrequency.Monthly,
+            Necessity = Necessity.Need,
         };
     }
 

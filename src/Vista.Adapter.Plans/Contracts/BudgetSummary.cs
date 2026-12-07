@@ -87,6 +87,11 @@ public sealed record BudgetSummary
     required public BudgetAmount Difference { get; init; }
 
     /// <summary>
+    /// Gets how pay after tax divides between needs, wants and savings, to compare with the 50-30-20 guide.
+    /// </summary>
+    required public SpendingSplit Split { get; init; }
+
+    /// <summary>
     /// Gets the housing payment as a share of gross pay, rounded to a tenth of a percent; <see langword="null"/> when
     /// there is no gross pay to compare it with.
     /// </summary>

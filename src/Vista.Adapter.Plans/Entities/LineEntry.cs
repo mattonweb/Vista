@@ -30,4 +30,12 @@ internal sealed record LineEntry
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? DueMonth { get; init; }
+
+    /// <summary>
+    /// Gets whether the expense is a need or a want. Not required: format 1 gained it after its first files were
+    /// written, so a fixed expense without one is read as a need and a variable one as a want. The housing payment
+    /// has none, since it is always a need.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Necessity? Necessity { get; init; }
 }
