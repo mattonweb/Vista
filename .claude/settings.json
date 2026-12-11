@@ -2,7 +2,7 @@
   "permissions": {
     "defaultMode": "default",
     "additionalDirectories": [
-      "C:\\Source\\Markpad"
+      "C:\\Workspace\\code\\markpad"
     ],
     "allow": [
       "Bash(awk:*)",
@@ -42,10 +42,10 @@
       "Read(**/.env)",
       "Read(**/.env.*)",
       "Read(**/secrets/**)",
-      "Edit(C:\\Source\\Markpad\\**)",
-      "Write(C:\\Source\\Markpad\\**)",
-      "Edit(//c/Source/Markpad/**)",
-      "Write(//c/Source/Markpad/**)"
+      "Edit(C:\\Workspace\\code\\markpad\\**)",
+      "Write(C:\\Workspace\\code\\markpad\\**)",
+      "Edit(//c/Workspace/code/markpad/**)",
+      "Write(//c/Workspace/code/markpad/**)"
     ]
   },
   "hooks": {

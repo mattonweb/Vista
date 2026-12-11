@@ -139,7 +139,7 @@ section in the same session that creates it.
 ## Reference repository: Markpad, read-only
 
 Markpad is Matt's other Avalonia desktop application: public, at <https://github.com/mattonweb/Markpad>, cloned at
-`C:\Source\Markpad`. `.claude/settings.json` adds that folder to the session so you can read it. Vista is set up
+`C:\Workspace\code\markpad`. `.claude/settings.json` adds that folder to the session so you can read it. Vista is set up
 the way Markpad is, and Matt wants **the same window chrome**. Read Markpad before you create the solution.
 
 **What to take from it:**
@@ -156,7 +156,7 @@ the way Markpad is, and Matt wants **the same window chrome**. Read Markpad befo
 
 **Rules for using it:**
 
-- **Read only.** Never edit, create or delete a file under `C:\Source\Markpad`, and run nothing there: no build, no
+- **Read only.** Never edit, create or delete a file under `C:\Workspace\code\markpad`, and run nothing there: no build, no
   test, no `dotnet` or `npm` command, and no git command that writes. Its working tree may hold Matt's uncommitted
   work; read the files as they are on disk.
 - **The chrome is Matt's design; reproduce it, do not redesign it.** The strip's height, its colors in both themes,
@@ -170,14 +170,14 @@ the way Markpad is, and Matt wants **the same window chrome**. Read Markpad befo
 - **Take the infrastructure, not the product.** Markpad's web page, its WebView, its Markdown, document and shell
   projects are Markpad's. None of them comes across unless Matt asks for it. He asked for the pipeline, the
   installer and the update project on 2026-12-06, and they came across renamed.
-- **Nothing in Vista depends on Markpad.** No project reference, no file link, no path into `C:\Source\Markpad` in
+- **Nothing in Vista depends on Markpad.** No project reference, no file link, no path into `C:\Workspace\code\markpad` in
   any project file. Someone who clones only Vista must be able to build it.
-- If `C:\Source\Markpad` is missing or you cannot read it, stop and say so; do not rebuild the chrome from memory.
+- If `C:\Workspace\code\markpad` is missing or you cannot read it, stop and say so; do not rebuild the chrome from memory.
 
 ## Skills: reached by junction, owned by Matt
 
 `.claude/skills/` holds 5 Windows junctions, never copies, each gitignored. They point into the public
-[Signalbox](https://github.com/mattonweb/Signalbox) repository, cloned at `C:\Source\Signalbox`; its `REPO-SETUP.md`
+[Signalbox](https://github.com/mattonweb/Signalbox) repository, cloned at `C:\Workspace\code\signalbox`; its `REPO-SETUP.md`
 explains the mechanism.
 
 | Skill | What it governs |
