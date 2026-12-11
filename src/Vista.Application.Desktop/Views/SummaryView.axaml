@@ -8,9 +8,9 @@
   <!--
     A budget's summary, laid out as a monthly budget spreadsheet: a section each for income, fixed expenses and
     variable expenses, each row a month's and a year's worth and its share, then the bottom line. A section's heading
-    says what its shares are measured against. When a bill has a month it is due, a last section shows the first
-    twelve months one by one. The wizard's review and the budget page both show it; on the budget page each line has
-    a pencil that opens its editor, and each section can add a line.
+    says what its shares are measured against. When a bill has a month it is due, or an expense starts or ends within
+    the first twelve months, a last section shows those months one by one. The wizard's review and the budget page
+    both show it; on the budget page each line has a pencil that opens its editor, and each section can add a line.
   -->
   <UserControl.Styles>
     <Style Selector="Border.card">

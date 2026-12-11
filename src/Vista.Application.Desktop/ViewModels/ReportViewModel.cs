@@ -30,7 +30,7 @@ internal sealed class ReportViewModel
         this.TakeHomePay = Formats.Money(summary.TakeHomePay.Monthly);
         this.Expenses = Formats.Money(summary.ExpenseTotal.Monthly);
         this.SavedFromPay = Formats.Money(summary.SavedFromPay.Monthly);
-        this.TightestMonth = summary.HasDueMonths ? Formats.TightestMonth(summary.TightestMonth) : string.Empty;
+        this.TightestMonth = summary.MonthsDiffer ? Formats.TightestMonth(summary.TightestMonth) : string.Empty;
         this.IncomeNote = IncomeNoteText(summary);
         this.FixedTotal = Formats.Money(summary.FixedTotal.Monthly);
         this.FixedNote = GroupNote(summary.FixedShareOfExpenses, [summary.Housing, .. summary.FixedExpenses]);

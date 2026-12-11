@@ -24,6 +24,8 @@ internal sealed partial class ExpenseRowViewModel : ObservableObject
         this.Name = string.Empty;
         this.Frequency = Choices.For(PaymentFrequency.Monthly);
         this.DueMonth = Choices.For((MonthOfYear?)null);
+        this.FirstMonth = Choices.FirstMonth(null);
+        this.LastMonth = Choices.LastMonth(null);
         this.Necessity = Choices.For(necessity);
     }
 
@@ -38,6 +40,8 @@ internal sealed partial class ExpenseRowViewModel : ObservableObject
         this.Amount = line.Amount.Dollars;
         this.Frequency = Choices.For(line.Frequency);
         this.DueMonth = Choices.For(line.DueMonth);
+        this.FirstMonth = Choices.FirstMonth(line.FirstMonth);
+        this.LastMonth = Choices.LastMonth(line.LastMonth);
         this.Necessity = Choices.For(line.Necessity);
     }
 
@@ -75,6 +79,22 @@ internal sealed partial class ExpenseRowViewModel : ObservableObject
     public partial Choice<MonthOfYear?> DueMonth { get; set; }
 
     /// <summary>
+    /// Gets or sets the first month the expense is paid, or none for one already being paid. Only the line editor
+    /// shows it; the wizard keeps what the line had.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Problem))]
+    public partial Choice<BudgetMonth?> FirstMonth { get; set; }
+
+    /// <summary>
+    /// Gets or sets the last month the expense is paid, or none for one with no end. Only the line editor shows it;
+    /// the wizard keeps what the line had.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Problem))]
+    public partial Choice<BudgetMonth?> LastMonth { get; set; }
+
+    /// <summary>
     /// Gets or sets whether the expense is a need or a want. It counts only while <see cref="IsHousing"/> is
     /// <see langword="false"/>.
     /// </summary>
@@ -106,9 +126,15 @@ internal sealed partial class ExpenseRowViewModel : ObservableObject
                 return "Enter a name for each expense.";
             }
 
-            return this.Amount is null or < 0m
-                ? $"Enter an amount for {this.Name.Trim()}, or 0 if you have none."
-                : string.Empty;
+            if (this.Amount is null or < 0m)
+            {
+                return $"Enter an amount for {this.Name.Trim()}, or 0 if you have none.";
+            }
+
+            bool endsBeforeItStarts = this.FirstMonth.Value is BudgetMonth first
+                && this.LastMonth.Value is BudgetMonth last
+                && last < first;
+            return endsBeforeItStarts ? $"The last month of {this.Name.Trim()} comes before its first." : string.Empty;
         }
     }
 
@@ -134,6 +160,8 @@ internal sealed partial class ExpenseRowViewModel : ObservableObject
             Amount = new Money(amount.Value),
             Frequency = this.Frequency.Value,
             DueMonth = this.TakesDueMonth ? this.DueMonth.Value : null,
+            FirstMonth = this.FirstMonth.Value,
+            LastMonth = this.LastMonth.Value,
             Necessity = this.IsHousing ? Adapter.Plans.Contracts.Necessity.Need : this.Necessity.Value,
         };
     }

@@ -13,6 +13,12 @@ using Vista.Application.Desktop.DTOs;
 internal static class Choices
 {
     /// <summary>
+    /// How many months the first and last month lists offer, from the month the budget starts: five years, long
+    /// enough for most car loans.
+    /// </summary>
+    private const int MonthsOffered = 60;
+
+    /// <summary>
     /// Gets how often a paycheck arrives or a bill comes due.
     /// </summary>
     public static IReadOnlyList<Choice<PaymentFrequency>> Frequencies { get; } = ImmutableArray.Create(
@@ -109,6 +115,51 @@ internal static class Choices
     }
 
     /// <summary>
+    /// Gets the entry for the first month an expense is paid.
+    /// </summary>
+    /// <param name="month">The month; <see langword="null"/> for an expense already being paid.</param>
+    /// <returns>The entry.</returns>
+    public static Choice<BudgetMonth?> FirstMonth(BudgetMonth? month)
+    {
+        string label = month is BudgetMonth first ? Formats.MonthName(first) : "Already paying";
+        return new Choice<BudgetMonth?>(month, label);
+    }
+
+    /// <summary>
+    /// Gets the entry for the last month an expense is paid.
+    /// </summary>
+    /// <param name="month">The month; <see langword="null"/> for an expense with no end.</param>
+    /// <returns>The entry.</returns>
+    public static Choice<BudgetMonth?> LastMonth(BudgetMonth? month)
+    {
+        return new Choice<BudgetMonth?>(month, month is BudgetMonth last ? Formats.MonthName(last) : "No end");
+    }
+
+    /// <summary>
+    /// Gets the first months an expense can be given: already paying, then each month of the five years from the month
+    /// the budget starts, and the expense's own first month in its place when it is outside them.
+    /// </summary>
+    /// <param name="starts">The month the budget starts.</param>
+    /// <param name="current">The expense's first month; <see langword="null"/> for none.</param>
+    /// <returns>The entries.</returns>
+    public static IReadOnlyList<Choice<BudgetMonth?>> FirstMonths(BudgetMonth starts, BudgetMonth? current)
+    {
+        return [FirstMonth(null), .. MonthsFrom(starts, current).Select(month => FirstMonth(month))];
+    }
+
+    /// <summary>
+    /// Gets the last months an expense can be given: no end, then each month of the five years from the month the
+    /// budget starts, and the expense's own last month in its place when it is outside them.
+    /// </summary>
+    /// <param name="starts">The month the budget starts.</param>
+    /// <param name="current">The expense's last month; <see langword="null"/> for none.</param>
+    /// <returns>The entries.</returns>
+    public static IReadOnlyList<Choice<BudgetMonth?>> LastMonths(BudgetMonth starts, BudgetMonth? current)
+    {
+        return [LastMonth(null), .. MonthsFrom(starts, current).Select(month => LastMonth(month))];
+    }
+
+    /// <summary>
     /// Gets the entry for the paychecks a deduction is taken from.
     /// </summary>
     /// <param name="earner">The earner whose paychecks they are; <see langword="null"/> for every paycheck.</param>
@@ -116,5 +167,18 @@ internal static class Choices
     public static Choice<PersonName?> PayFrom(PersonName? earner)
     {
         return new Choice<PersonName?>(earner, earner is PersonName name ? name.Value : "All pay");
+    }
+
+    /// <summary>
+    /// Gets the months the lists offer, in calendar order: five years from the month the budget starts, and a month an
+    /// expense already has when it is outside them.
+    /// </summary>
+    /// <param name="starts">The month the budget starts.</param>
+    /// <param name="current">The month the expense has; <see langword="null"/> for none.</param>
+    /// <returns>The months.</returns>
+    private static IEnumerable<BudgetMonth> MonthsFrom(BudgetMonth starts, BudgetMonth? current)
+    {
+        IEnumerable<BudgetMonth> offered = Enumerable.Range(0, MonthsOffered).Select(starts.AddMonths);
+        return current is BudgetMonth month ? offered.Append(month).Distinct().Order() : offered;
     }
 }

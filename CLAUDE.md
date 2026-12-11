@@ -27,6 +27,10 @@
   health insurance premiums and rent changed; rent is now the median gross rent less the utility lines, since gross
   rent includes them. Figures with no publication behind them (natural gas, water, internet, phone, car insurance,
   fuel, clothing, personal care, dining out, miscellaneous) were not checked.
+- **2026-12-10: an expense can start and end.** A line has an optional first and last month (a year and a month,
+  both included), set in the line editor; the wizard keeps them but does not show them, and housing has none. A
+  line's year's worth is what it costs in the budget's first twelve months, so every total, share and the 50/30/20
+  check count it only in the months it is paid, and the details name the months beside it.
 
 Orientation for Claude Code sessions in this repository. It is **public** and exists for one purpose: Vista
 (Financial Vista), a desktop planning tool for personal finance. It is a side project of Matt's. Build it so that someone
@@ -76,7 +80,8 @@ ones into the files.
   written with System.Text.Json (part of .NET 10, no package) by `Vista.Adapter.Plans`. The file carries a `format`
   number, now **1**; Vista refuses a file with a higher number rather than misread it. A field added to format 1 after
   files were first written is optional when read (`fixedDeductions`, a line's `dueMonth`, a deduction's `earner` and
-  an expense's `necessity`, all 2026-12-06; an expense without a `necessity` is read as a need when fixed and a want
+  an expense's `necessity`, all 2026-12-06; an expense's `firstMonth` and `lastMonth`, written as `yyyy-MM`,
+  2026-12-10; an expense without a `necessity` is read as a need when fixed and a want
   when variable), so every earlier format 1 file still opens; a change an older file cannot be read under raises the
   number. The person chooses where the file goes in the Save dialog; Vista keeps no copy and no list of recent files.
   A person's own plan never belongs in this repository, and `.gitignore` ignores `*.vista` as a guard. No import or

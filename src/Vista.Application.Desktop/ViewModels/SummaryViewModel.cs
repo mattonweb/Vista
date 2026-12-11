@@ -66,7 +66,7 @@ internal sealed class SummaryViewModel
         this.IsShort = isShort;
         this.MonthRows = [.. summary.Months.Select(month => MonthRowFor(month, month == summary.TightestMonth))];
         this.TightestMonth = Formats.TightestMonth(summary.TightestMonth);
-        this.IsMonthByMonthShown = summary.HasDueMonths;
+        this.IsMonthByMonthShown = summary.MonthsDiffer;
     }
 
     #endregion Constructors
@@ -124,8 +124,8 @@ internal sealed class SummaryViewModel
     public string TightestMonth { get; }
 
     /// <summary>
-    /// Gets a value indicating whether the month-by-month view shows: only when a bill has a due month, since the
-    /// months are otherwise all alike.
+    /// Gets a value indicating whether the month-by-month view shows: only when a bill has a due month or an expense
+    /// starts or ends within the twelve months, since the months are otherwise all alike.
     /// </summary>
     public bool IsMonthByMonthShown { get; }
 
@@ -163,7 +163,8 @@ internal sealed class SummaryViewModel
     /// <returns>The row.</returns>
     private static SummaryRow Row(SummaryLine line, LineRef? lineRef)
     {
-        return Row(line.Name.Value, line.Amount, line.Share, false, lineRef);
+        string label = line.Name.Value + Formats.During(line.FirstMonth, line.LastMonth);
+        return Row(label, line.Amount, line.Share, false, lineRef);
     }
 
     /// <summary>

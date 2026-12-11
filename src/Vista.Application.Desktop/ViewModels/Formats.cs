@@ -48,6 +48,27 @@ internal static class Formats
     }
 
     /// <summary>
+    /// Formats the months an expense is paid, to follow its name: nothing for one paid throughout.
+    /// </summary>
+    /// <param name="first">The first month it is paid, when it starts after the budget does.</param>
+    /// <param name="last">The last month it is paid, when it ends.</param>
+    /// <returns>The text, such as " (until March 2027)", or an empty string.</returns>
+    public static string During(BudgetMonth? first, BudgetMonth? last)
+    {
+        return (first, last) switch
+        {
+            (BudgetMonth from, BudgetMonth until) =>
+                $" ({MonthName(from)} to {MonthName(until)})",
+            (BudgetMonth from, null) =>
+                $" (from {MonthName(from)})",
+            (null, BudgetMonth until) =>
+                $" (until {MonthName(until)})",
+            _ =>
+                string.Empty,
+        };
+    }
+
+    /// <summary>
     /// Gets the sentence that names the month with the least left over.
     /// </summary>
     /// <param name="month">The month.</param>

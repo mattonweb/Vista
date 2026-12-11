@@ -14,7 +14,7 @@ using Vista.Adapter.Plans.Entities;
 internal static class PlanFileMapper
 {
     /// <summary>
-    /// How a budget's starting month is written in the file.
+    /// How a month is written in the file: the budget's starting month, and a line's first and last.
     /// </summary>
     private const string MonthFormat = "yyyy-MM";
 
@@ -36,8 +36,7 @@ internal static class PlanFileMapper
             Household = [.. plan.Household.People.Select(ToEntry)],
             Budget = new BudgetEntry
             {
-                Starts = new DateOnly(budget.Starts.Year, budget.Starts.Month, 1)
-                    .ToString(MonthFormat, CultureInfo.InvariantCulture),
+                Starts = Written(budget.Starts),
                 Paychecks = [.. income.Paychecks.Select(ToEntry)],
                 Deductions = [.. income.Deductions.Select(ToEntry)],
                 FixedDeductions = [.. income.FixedDeductions.Select(ToEntry)],
@@ -58,20 +57,19 @@ internal static class PlanFileMapper
     /// <param name="file">The file's contents.</param>
     /// <returns>The plan.</returns>
     /// <exception cref="ArgumentException">A value in the file is missing or not one a plan can hold.</exception>
-    /// <exception cref="FormatException">The budget's starting month is not written as <c>yyyy-MM</c>.</exception>
+    /// <exception cref="FormatException">A month is not written as <c>yyyy-MM</c>.</exception>
     public static Plan ToPlan(PlanFile file)
     {
         ArgumentNullException.ThrowIfNull(file);
         BudgetEntry budget = file.Budget;
         ArgumentNullException.ThrowIfNull(budget);
         ArgumentNullException.ThrowIfNull(budget.Housing);
-        DateOnly starts = DateOnly.ParseExact(budget.Starts, MonthFormat, CultureInfo.InvariantCulture);
         return new Plan
         {
             Household = new Household { People = Present(file.Household).Select(ToPerson).ToImmutableArray() },
             Budget = new Budget
             {
-                Starts = new BudgetMonth(starts.Year, starts.Month),
+                Starts = ReadMonth(budget.Starts),
                 Income = new Income
                 {
                     Paychecks = Present(budget.Paychecks).Select(ToPaycheck).ToImmutableArray(),
@@ -199,6 +197,8 @@ internal static class PlanFileMapper
             Amount = line.Amount.Dollars,
             Frequency = line.Frequency,
             DueMonth = line.DueMonth is MonthOfYear due ? due.Month : null,
+            FirstMonth = line.FirstMonth is BudgetMonth first ? Written(first) : null,
+            LastMonth = line.LastMonth is BudgetMonth last ? Written(last) : null,
             Necessity = necessity,
         };
     }
@@ -286,8 +286,34 @@ internal static class PlanFileMapper
             Amount = new Money(entry.Amount),
             Frequency = Known(entry.Frequency),
             DueMonth = entry.DueMonth is int due ? new MonthOfYear(due) : null,
+            FirstMonth = entry.FirstMonth is string first ? ReadMonth(first) : null,
+            LastMonth = entry.LastMonth is string last ? ReadMonth(last) : null,
             Necessity = Known(entry.Necessity ?? usual),
         };
+    }
+
+    /// <summary>
+    /// Gets a month as the file writes it.
+    /// </summary>
+    /// <param name="month">The month.</param>
+    /// <returns>The text, such as 2027-03.</returns>
+    private static string Written(BudgetMonth month)
+    {
+        return new DateOnly(month.Year, month.Month, 1).ToString(MonthFormat, CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// Gets the month the file writes as text.
+    /// </summary>
+    /// <param name="text">The text, such as 2027-03.</param>
+    /// <returns>The month.</returns>
+    /// <exception cref="ArgumentNullException">The file left the month out.</exception>
+    /// <exception cref="FormatException">The month is not written as <c>yyyy-MM</c>.</exception>
+    private static BudgetMonth ReadMonth(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        DateOnly month = DateOnly.ParseExact(text, MonthFormat, CultureInfo.InvariantCulture);
+        return new BudgetMonth(month.Year, month.Month);
     }
 
     /// <summary>

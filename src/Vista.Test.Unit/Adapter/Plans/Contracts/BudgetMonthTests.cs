@@ -94,5 +94,51 @@ public sealed class BudgetMonthTests
             "Adding no months should give the same month.");
     }
 
+    /// <summary>
+    /// Unit test to verify that months compare by year before month.
+    /// </summary>
+    [TestMethod]
+    public void CompareTo_DecemberAndNextJanuary_DecemberIsEarlier()
+    {
+        // Arrange (Given)
+        BudgetMonth december = new BudgetMonth(2026, 12);
+        BudgetMonth january = new BudgetMonth(2027, 1);
+
+        // Act (When)
+        int comparison = december.CompareTo(january);
+
+        // Assert (Then)
+        Assert.IsLessThan(
+            0,
+            comparison,
+            "December 2026 should come before January 2027.");
+        Assert.IsTrue(
+            december < january && january > december,
+            "The operators should agree with the comparison.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a month is neither before nor after itself.
+    /// </summary>
+    [TestMethod]
+    public void CompareTo_SameMonth_ReturnsZero()
+    {
+        // Arrange (Given)
+        BudgetMonth march = new BudgetMonth(2027, 3);
+        BudgetMonth same = new BudgetMonth(2027, 3);
+
+        // Act (When)
+        int comparison = march.CompareTo(same);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            0,
+            comparison,
+            "A month should compare equal to itself.");
+        Assert.IsTrue(
+            march <= same && march >= same,
+            "A month should be both no later and no earlier than itself.");
+    }
+
     #endregion Public Methods
 }

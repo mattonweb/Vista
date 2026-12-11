@@ -32,6 +32,21 @@ internal sealed record LineEntry
     public int? DueMonth { get; init; }
 
     /// <summary>
+    /// Gets the first month the expense is paid, written as <c>yyyy-MM</c>. Not required, and left out of the file
+    /// when there is none: format 1 gained it after its first files were written, and a line without one is already
+    /// being paid when the budget starts.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? FirstMonth { get; init; }
+
+    /// <summary>
+    /// Gets the last month the expense is paid, written as <c>yyyy-MM</c>. Not required, and left out of the file when
+    /// there is none: format 1 gained it after its first files were written, and a line without one has no end.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? LastMonth { get; init; }
+
+    /// <summary>
     /// Gets whether the expense is a need or a want. Not required: format 1 gained it after its first files were
     /// written, so a fixed expense without one is read as a need and a variable one as a want. The housing payment
     /// has none, since it is always a need.

@@ -9,7 +9,7 @@ using Vista.Application.Desktop.DTOs;
 
 /// <summary>
 /// The editor the budget page opens over its details to change, add or remove one line: the line's row of fields, the
-/// paychecks a deduction can be taken from, and what stops the change.
+/// paychecks a deduction can be taken from, the months an expense can start and end, and what stops the change.
 /// </summary>
 internal sealed partial class LineEditorViewModel : ObservableObject
 {
@@ -22,18 +22,23 @@ internal sealed partial class LineEditorViewModel : ObservableObject
     /// <param name="line">The line edited; <see langword="null"/> for a new line.</param>
     /// <param name="row">The row of fields, filled in from the line, or empty for a new line.</param>
     /// <param name="payFrom">The paychecks a deduction can be taken from.</param>
+    /// <param name="starts">The month the budget starts, from which an expense's first and last months run.</param>
     public LineEditorViewModel(
         LineKind kind,
         LineRef? line,
         ObservableObject row,
-        IReadOnlyList<Choice<PersonName?>> payFrom)
+        IReadOnlyList<Choice<PersonName?>> payFrom,
+        BudgetMonth starts)
     {
         ArgumentNullException.ThrowIfNull(row);
         ArgumentNullException.ThrowIfNull(payFrom);
+        ExpenseRowViewModel? expense = row as ExpenseRowViewModel;
         this.Kind = kind;
         this.Line = line;
         this.Row = row;
         this.PayFrom = payFrom;
+        this.FirstMonths = Choices.FirstMonths(starts, expense?.FirstMonth.Value);
+        this.LastMonths = Choices.LastMonths(starts, expense?.LastMonth.Value);
         this.Title = line is null ? AddTitle(kind) : "Edit " + NameOf(row);
         this.SaveProblem = string.Empty;
         row.PropertyChanged += this.OnRowChanged;
@@ -71,6 +76,16 @@ internal sealed partial class LineEditorViewModel : ObservableObject
     /// Gets the paychecks a deduction can be taken from: all pay, or one earner's.
     /// </summary>
     public IReadOnlyList<Choice<PersonName?>> PayFrom { get; }
+
+    /// <summary>
+    /// Gets the first months an expense can be given.
+    /// </summary>
+    public IReadOnlyList<Choice<BudgetMonth?>> FirstMonths { get; }
+
+    /// <summary>
+    /// Gets the last months an expense can be given.
+    /// </summary>
+    public IReadOnlyList<Choice<BudgetMonth?>> LastMonths { get; }
 
     /// <summary>
     /// Gets the editor's title, such as Edit Car insurance or Add a paycheck.

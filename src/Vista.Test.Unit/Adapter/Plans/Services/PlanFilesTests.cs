@@ -88,7 +88,7 @@ public sealed class PlanFilesTests
         Assert.AreEqual(
             plan.Budget.FixedExpenses[1],
             opening.Plan.Budget.FixedExpenses[1],
-            "A fixed expense marked as a want should read back as saved.");
+            "A fixed expense marked as a want, with a first and a last month, should read back as saved.");
         Assert.AreEqual(
             plan.Budget.VariableExpenses[0],
             opening.Plan.Budget.VariableExpenses[0],
@@ -281,6 +281,32 @@ public sealed class PlanFilesTests
     }
 
     /// <summary>
+    /// Unit test to verify that a last month not written as a year and month makes the file read as not a plan.
+    /// </summary>
+    [TestMethod]
+    public async Task OpenAsync_LastMonthNotYearAndMonth_ReturnsNotAPlan()
+    {
+        // Arrange (Given)
+        await this._files!.SaveAsync(Location, Sample());
+        string text = await this._fileSystem!.File.ReadAllTextAsync(Location.Value);
+        string broken = text.Replace("\"lastMonth\": \"2028-02\"", "\"lastMonth\": \"February\"", StringComparison.Ordinal);
+        await this._fileSystem.File.WriteAllTextAsync(Location.Value, broken);
+
+        // Act (When)
+        PlanOpening opening = await this._files.OpenAsync(Location);
+
+        // Assert (Then)
+        Assert.AreNotEqual(
+            text,
+            broken,
+            "The saved file should hold the last month as 2028-02.");
+        Assert.AreEqual(
+            PlanOpenStatus.NotAPlan,
+            opening.Status,
+            "A last month that is not a year and month should make the file read as not a plan.");
+    }
+
+    /// <summary>
     /// Unit test to verify that a file whose values a plan cannot hold reads as not a plan.
     /// </summary>
     [TestMethod]
@@ -307,7 +333,7 @@ public sealed class PlanFilesTests
 
     /// <summary>
     /// Gets an invented plan. Its fixed expenses hold a want and its variable expenses a need, the opposite of what a
-    /// line without one is read as.
+    /// line without one is read as; the want runs from March 2027 to February 2028.
     /// </summary>
     /// <returns>The plan.</returns>
     private static Plan Sample()
@@ -391,6 +417,8 @@ public sealed class PlanFilesTests
                         Amount = new Money(15m),
                         Frequency = PaymentFrequency.Monthly,
                         Necessity = Necessity.Want,
+                        FirstMonth = new BudgetMonth(2027, 3),
+                        LastMonth = new BudgetMonth(2028, 2),
                     },
                 ],
                 VariableExpenses =

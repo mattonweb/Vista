@@ -7,7 +7,8 @@ using Vista.Adapter.Plans.Contracts;
 
 /// <summary>
 /// Works out what a budget adds up to. Every figure is carried as an exact year's worth and rounded to the cent only
-/// when it is reported, so a total is never the sum of rounded parts.
+/// when it is reported, so a total is never the sum of rounded parts. An expense's year's worth is what it costs in
+/// the budget's first twelve months, so one that starts or ends within them counts only for the months it is paid.
 /// </summary>
 internal sealed class BudgetCalculator : IBudgetCalculator
 {
@@ -34,18 +35,13 @@ internal sealed class BudgetCalculator : IBudgetCalculator
         decimal takeHomePay = grossPay - deducted;
         decimal savedFromPay = DeductedAs(income, DeductionKind.Savings);
         BudgetLine housing = budget.Housing.Payment;
-        decimal housingCost = Yearly(housing);
-        decimal fixedTotal = housingCost + budget.FixedExpenses.Sum(Yearly);
-        decimal variableTotal = budget.VariableExpenses.Sum(Yearly);
+        ImmutableArray<BudgetMonth> firstYear = [.. Enumerable.Range(0, MonthsShown).Select(budget.Starts.AddMonths)];
+        decimal housingCost = Yearly(housing, firstYear);
+        decimal fixedTotal = housingCost + budget.FixedExpenses.Sum(line => Yearly(line, firstYear));
+        decimal variableTotal = budget.VariableExpenses.Sum(line => Yearly(line, firstYear));
         decimal expenseTotal = fixedTotal + variableTotal;
         ImmutableArray<BudgetLine> expenses = [housing, .. budget.FixedExpenses, .. budget.VariableExpenses];
-        BudgetMonth starts = budget.Starts;
-        ImmutableArray<MonthSummary> months =
-        [
-            .. Enumerable.Range(0, MonthsShown)
-                .Select(starts.AddMonths)
-                .Select(month => Month(month, takeHomePay, expenses)),
-        ];
+        ImmutableArray<MonthSummary> months = [.. firstYear.Select(month => Month(month, takeHomePay, expenses))];
         return new BudgetSummary
         {
             GrossPay = Amount(grossPay),
@@ -58,20 +54,20 @@ internal sealed class BudgetCalculator : IBudgetCalculator
             TakeHomePay = Amount(takeHomePay),
             TakeHomeShareOfGrossPay = ShareOf(takeHomePay, grossPay),
             SavedFromPay = Amount(savedFromPay),
-            Housing = Line(housing, expenseTotal),
-            FixedExpenses = Lines(budget.FixedExpenses, expenseTotal),
+            Housing = Line(housing, firstYear, expenseTotal),
+            FixedExpenses = Lines(budget.FixedExpenses, firstYear, expenseTotal),
             FixedTotal = Amount(fixedTotal),
             FixedShareOfExpenses = ShareOf(fixedTotal, expenseTotal),
-            VariableExpenses = Lines(budget.VariableExpenses, expenseTotal),
+            VariableExpenses = Lines(budget.VariableExpenses, firstYear, expenseTotal),
             VariableTotal = Amount(variableTotal),
             VariableShareOfExpenses = ShareOf(variableTotal, expenseTotal),
             ExpenseTotal = Amount(expenseTotal),
             Difference = Amount(takeHomePay - expenseTotal),
-            Split = Split(budget, grossPay),
+            Split = Split(budget, firstYear, grossPay),
             HousingShareOfGrossPay = ShareOf(housingCost, grossPay),
             Months = months,
             TightestMonth = months.OrderBy(month => month.Difference.Dollars).First(),
-            HasDueMonths = expenses.Any(HasDueMonth),
+            MonthsDiffer = months.Select(month => month.Expenses).Distinct().Skip(1).Any(),
         };
     }
 
@@ -120,13 +116,40 @@ internal sealed class BudgetCalculator : IBudgetCalculator
     }
 
     /// <summary>
-    /// Gets a year's worth of a budget line.
+    /// Gets a full year's worth of a budget line, as though it were paid every month of the year.
     /// </summary>
     /// <param name="line">The line.</param>
     /// <returns>The year's worth, in dollars, unrounded.</returns>
     private static decimal Yearly(BudgetLine line)
     {
         return Yearly(line.Amount, line.Frequency);
+    }
+
+    /// <summary>
+    /// Gets what a budget line costs in the budget's first twelve months: its full year's worth when it is paid in
+    /// all of them, otherwise only what falls in the months it is paid.
+    /// </summary>
+    /// <param name="line">The line.</param>
+    /// <param name="firstYear">The budget's first twelve months.</param>
+    /// <returns>The year's worth, in dollars, unrounded.</returns>
+    private static decimal Yearly(BudgetLine line, ImmutableArray<BudgetMonth> firstYear)
+    {
+        return firstYear.All(month => IsPaidIn(line, month))
+            ? Yearly(line)
+            : firstYear.Sum(month => CostIn(line, month));
+    }
+
+    /// <summary>
+    /// Gets whether a line is paid in a month: the month is not before its first month nor after its last.
+    /// </summary>
+    /// <param name="line">The line.</param>
+    /// <param name="month">The month.</param>
+    /// <returns><see langword="true"/> when the line is paid in the month.</returns>
+    private static bool IsPaidIn(BudgetLine line, BudgetMonth month)
+    {
+        bool started = line.FirstMonth is not BudgetMonth first || first <= month;
+        bool ended = line.LastMonth is BudgetMonth last && last < month;
+        return started && !ended;
     }
 
     /// <summary>
@@ -140,14 +163,19 @@ internal sealed class BudgetCalculator : IBudgetCalculator
     }
 
     /// <summary>
-    /// Gets what a line costs in one calendar month: a whole payment in a month it comes due and nothing in the
-    /// others, when it has a due month; otherwise a twelfth of its year's worth.
+    /// Gets what a line costs in one calendar month: nothing in a month it is not paid; a whole payment in a month it
+    /// comes due and nothing in the others, when it has a due month; otherwise a twelfth of its full year's worth.
     /// </summary>
     /// <param name="line">The line.</param>
-    /// <param name="month">The calendar month, from 1 for January to 12 for December.</param>
+    /// <param name="month">The calendar month.</param>
     /// <returns>The month's cost, in dollars, unrounded.</returns>
-    private static decimal CostIn(BudgetLine line, int month)
+    private static decimal CostIn(BudgetLine line, BudgetMonth month)
     {
+        if (!IsPaidIn(line, month))
+        {
+            return 0m;
+        }
+
         if (line.DueMonth is not MonthOfYear due || !HasDueMonth(line))
         {
             return Yearly(line) / MonthsPerYear;
@@ -155,7 +183,7 @@ internal sealed class BudgetCalculator : IBudgetCalculator
 
         // Every three, six or twelve months from the due month, whichever year it is in.
         int monthsBetween = (int)(MonthsPerYear / PaymentsPerYear(line.Frequency));
-        bool isDue = (month - due.Month + 12) % monthsBetween == 0;
+        bool isDue = (month.Month - due.Month + 12) % monthsBetween == 0;
         return isDue ? line.Amount.Dollars : 0m;
     }
 
@@ -169,7 +197,7 @@ internal sealed class BudgetCalculator : IBudgetCalculator
     private static MonthSummary Month(BudgetMonth month, decimal takeHomePay, ImmutableArray<BudgetLine> expenses)
     {
         decimal monthlyTakeHomePay = takeHomePay / MonthsPerYear;
-        decimal monthlyExpenses = expenses.Sum(line => CostIn(line, month.Month));
+        decimal monthlyExpenses = expenses.Sum(line => CostIn(line, month));
         return new MonthSummary
         {
             Month = month,
@@ -226,14 +254,15 @@ internal sealed class BudgetCalculator : IBudgetCalculator
     /// Gets a year's worth of every expense apart from housing that is marked as a need, or as a want.
     /// </summary>
     /// <param name="budget">The budget.</param>
+    /// <param name="firstYear">The budget's first twelve months.</param>
     /// <param name="necessity">Need or want.</param>
     /// <returns>The year's worth, in dollars, unrounded.</returns>
-    private static decimal Marked(Budget budget, Necessity necessity)
+    private static decimal Marked(Budget budget, ImmutableArray<BudgetMonth> firstYear, Necessity necessity)
     {
         return budget.FixedExpenses
             .Concat(budget.VariableExpenses)
             .Where(line => line.Necessity == necessity)
-            .Sum(Yearly);
+            .Sum(line => Yearly(line, firstYear));
     }
 
     /// <summary>
@@ -241,16 +270,17 @@ internal sealed class BudgetCalculator : IBudgetCalculator
     /// once the needs and wants are paid: the savings deductions and whatever the budget leaves over.
     /// </summary>
     /// <param name="budget">The budget.</param>
+    /// <param name="firstYear">The budget's first twelve months.</param>
     /// <param name="grossPay">The year's gross pay of every paycheck, in dollars.</param>
     /// <returns>The split.</returns>
-    private static SpendingSplit Split(Budget budget, decimal grossPay)
+    private static SpendingSplit Split(Budget budget, ImmutableArray<BudgetMonth> firstYear, decimal grossPay)
     {
         Income income = budget.Income;
         decimal afterTaxPay = grossPay - DeductedAs(income, DeductionKind.Tax);
-        decimal needs = Yearly(budget.Housing.Payment)
+        decimal needs = Yearly(budget.Housing.Payment, firstYear)
             + DeductedAs(income, DeductionKind.Benefit)
-            + Marked(budget, Necessity.Need);
-        decimal wants = Marked(budget, Necessity.Want);
+            + Marked(budget, firstYear, Necessity.Need);
+        decimal wants = Marked(budget, firstYear, Necessity.Want);
         return new SpendingSplit
         {
             AfterTaxPay = Amount(afterTaxPay),
@@ -328,14 +358,20 @@ internal sealed class BudgetCalculator : IBudgetCalculator
     }
 
     /// <summary>
-    /// Gets an expense as a summary line.
+    /// Gets an expense as a summary line, with the months it starts and ends.
     /// </summary>
     /// <param name="line">The expense.</param>
+    /// <param name="firstYear">The budget's first twelve months.</param>
     /// <param name="expenseTotal">The year's worth of every expense, in dollars.</param>
     /// <returns>The summary line.</returns>
-    private static SummaryLine Line(BudgetLine line, decimal expenseTotal)
+    private static SummaryLine Line(BudgetLine line, ImmutableArray<BudgetMonth> firstYear, decimal expenseTotal)
     {
-        return Line(line.Name, Yearly(line), expenseTotal);
+        BudgetMonth? first = line.FirstMonth is BudgetMonth month && month > firstYear[0] ? month : null;
+        return Line(line.Name, Yearly(line, firstYear), expenseTotal) with
+        {
+            FirstMonth = first,
+            LastMonth = line.LastMonth,
+        };
     }
 
     /// <summary>
@@ -365,11 +401,15 @@ internal sealed class BudgetCalculator : IBudgetCalculator
     /// Gets expenses as summary lines, in the same order.
     /// </summary>
     /// <param name="lines">The expenses.</param>
+    /// <param name="firstYear">The budget's first twelve months.</param>
     /// <param name="expenseTotal">The year's worth of every expense, in dollars.</param>
     /// <returns>The summary lines.</returns>
-    private static ImmutableArray<SummaryLine> Lines(ImmutableArray<BudgetLine> lines, decimal expenseTotal)
+    private static ImmutableArray<SummaryLine> Lines(
+        ImmutableArray<BudgetLine> lines,
+        ImmutableArray<BudgetMonth> firstYear,
+        decimal expenseTotal)
     {
-        return [.. lines.Select(line => Line(line, expenseTotal))];
+        return [.. lines.Select(line => Line(line, firstYear, expenseTotal))];
     }
 
     #endregion Private Methods

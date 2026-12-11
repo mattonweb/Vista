@@ -151,7 +151,9 @@ internal sealed partial class BudgetViewModel : ObservableObject
     [RelayCommand]
     private void EditLine(LineRef line)
     {
-        this.Open(new LineEditorViewModel(line.Kind, line, BudgetEdits.RowFor(this.Plan.Budget, line), this.PayFrom()));
+        Budget budget = this.Plan.Budget;
+        ObservableObject row = BudgetEdits.RowFor(budget, line);
+        this.Open(new LineEditorViewModel(line.Kind, line, row, this.PayFrom(), budget.Starts));
     }
 
     /// <summary>
@@ -161,7 +163,8 @@ internal sealed partial class BudgetViewModel : ObservableObject
     [RelayCommand]
     private void AddLine(LineKind kind)
     {
-        this.Open(new LineEditorViewModel(kind, null, BudgetEdits.NewRow(kind), this.PayFrom()));
+        ObservableObject row = BudgetEdits.NewRow(kind);
+        this.Open(new LineEditorViewModel(kind, null, row, this.PayFrom(), this.Plan.Budget.Starts));
     }
 
     /// <summary>

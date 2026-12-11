@@ -109,7 +109,8 @@ public sealed record BudgetSummary
     required public MonthSummary TightestMonth { get; init; }
 
     /// <summary>
-    /// Gets a value indicating whether any bill has a due month, so that the months differ from one another.
+    /// Gets a value indicating whether the months' expenses differ from one another: a bill has a due month, or an
+    /// expense starts or ends within the first twelve months.
     /// </summary>
-    required public bool HasDueMonths { get; init; }
+    required public bool MonthsDiffer { get; init; }
 }

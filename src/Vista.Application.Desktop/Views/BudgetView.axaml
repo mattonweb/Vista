@@ -255,7 +255,7 @@
           <ContentControl Content="{Binding Editor.Row, FallbackValue={x:Null}}">
             <ContentControl.DataTemplates>
               <DataTemplate DataType="vm:ExpenseRowViewModel">
-                <Grid Classes="fields" ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                <Grid Classes="fields" ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
                   <TextBlock Text="Name" />
                   <TextBox Grid.Column="1" Text="{Binding Name}" AutomationProperties.Name="Name" />
                   <TextBlock Grid.Row="1" Text="Amount" />
@@ -269,9 +269,20 @@
                   <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{x:Static vm:Choices.Necessities}"
                             SelectedItem="{Binding Necessity}" IsVisible="{Binding !IsHousing}"
                             AutomationProperties.Name="Need or want" />
+                  <!-- The months an expense starts and ends, such as a loan's; housing is paid throughout. -->
+                  <TextBlock Grid.Row="4" Text="First month" IsVisible="{Binding !IsHousing}" />
+                  <ComboBox Grid.Row="4" Grid.Column="1"
+                            ItemsSource="{Binding $parent[views:BudgetView].((vm:BudgetViewModel)DataContext).Editor.FirstMonths, FallbackValue={x:Null}}"
+                            SelectedItem="{Binding FirstMonth}" IsVisible="{Binding !IsHousing}"
+                            AutomationProperties.Name="First month" />
+                  <TextBlock Grid.Row="5" Text="Last month" IsVisible="{Binding !IsHousing}" />
+                  <ComboBox Grid.Row="5" Grid.Column="1"
+                            ItemsSource="{Binding $parent[views:BudgetView].((vm:BudgetViewModel)DataContext).Editor.LastMonths, FallbackValue={x:Null}}"
+                            SelectedItem="{Binding LastMonth}" IsVisible="{Binding !IsHousing}"
+                            AutomationProperties.Name="Last month" />
                   <!-- Last, so that while it is hidden its row leaves no gap between the others. -->
-                  <TextBlock Grid.Row="4" Text="Due in" IsVisible="{Binding TakesDueMonth}" />
-                  <ComboBox Grid.Row="4" Grid.Column="1" ItemsSource="{x:Static vm:Choices.DueMonths}"
+                  <TextBlock Grid.Row="6" Text="Due in" IsVisible="{Binding TakesDueMonth}" />
+                  <ComboBox Grid.Row="6" Grid.Column="1" ItemsSource="{x:Static vm:Choices.DueMonths}"
                             SelectedItem="{Binding DueMonth}" IsVisible="{Binding TakesDueMonth}"
                             AutomationProperties.Name="Due in" />
                 </Grid>

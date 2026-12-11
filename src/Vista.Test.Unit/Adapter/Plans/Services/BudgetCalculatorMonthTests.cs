@@ -156,7 +156,7 @@ public sealed class BudgetCalculatorMonthTests
             summary.TightestMonth.Difference,
             "March should leave $2,600 less $1,610.");
         Assert.IsTrue(
-            summary.HasDueMonths,
+            summary.MonthsDiffer,
             "The budget has bills with due months.");
     }
 
@@ -182,7 +182,7 @@ public sealed class BudgetCalculatorMonthTests
 
         // Assert (Then)
         Assert.IsFalse(
-            summary.HasDueMonths,
+            summary.MonthsDiffer,
             "A monthly bill should not count as having a due month.");
         Assert.AreEqual(
             1,

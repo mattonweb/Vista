@@ -29,6 +29,18 @@ public sealed record BudgetLine
     public MonthOfYear? DueMonth { get; init; }
 
     /// <summary>
+    /// Gets the first month the expense is paid, such as the month a new loan's payments begin;
+    /// <see langword="null"/> when it is already being paid when the budget starts.
+    /// </summary>
+    public BudgetMonth? FirstMonth { get; init; }
+
+    /// <summary>
+    /// Gets the last month the expense is paid, such as the month a loan is paid off; <see langword="null"/> when it
+    /// has no end. A line whose last month comes before its first is never paid.
+    /// </summary>
+    public BudgetMonth? LastMonth { get; init; }
+
+    /// <summary>
     /// Gets whether the expense is a need or a want. The housing payment is always counted as a need, whatever it
     /// holds here.
     /// </summary>

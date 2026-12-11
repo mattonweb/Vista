@@ -77,5 +77,54 @@ public sealed class ExpenseRowViewModelTests
             "A monthly expense should have no due month.");
     }
 
+    /// <summary>
+    /// Unit test to verify that an expense keeps the months it starts and ends.
+    /// </summary>
+    [TestMethod]
+    public void ToLine_FirstAndLastMonth_KeepsBoth()
+    {
+        // Arrange (Given)
+        ExpenseRowViewModel row = this._row!;
+        row.FirstMonth = Choices.FirstMonth(new BudgetMonth(2027, 3));
+        row.LastMonth = Choices.LastMonth(new BudgetMonth(2029, 2));
+
+        // Act (When)
+        BudgetLine? line = row.ToLine();
+
+        // Assert (Then)
+        Assert.AreEqual(
+            new BudgetMonth(2027, 3),
+            line?.FirstMonth,
+            "The expense should keep its first month.");
+        Assert.AreEqual(
+            new BudgetMonth(2029, 2),
+            line?.LastMonth,
+            "The expense should keep its last month.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that an expense whose last month comes before its first is not complete.
+    /// </summary>
+    [TestMethod]
+    public void ToLine_LastMonthBeforeFirst_ReturnsNullAndSaysWhy()
+    {
+        // Arrange (Given)
+        ExpenseRowViewModel row = this._row!;
+        row.FirstMonth = Choices.FirstMonth(new BudgetMonth(2027, 3));
+        row.LastMonth = Choices.LastMonth(new BudgetMonth(2027, 2));
+
+        // Act (When)
+        BudgetLine? line = row.ToLine();
+
+        // Assert (Then)
+        Assert.IsNull(
+            line,
+            "An expense that ends before it starts should not be complete.");
+        Assert.AreEqual(
+            "The last month of Car insurance comes before its first.",
+            row.Problem,
+            "The row should say why.");
+    }
+
     #endregion Public Methods
 }
