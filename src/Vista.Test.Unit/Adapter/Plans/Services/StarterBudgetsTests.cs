@@ -201,6 +201,34 @@ public sealed class StarterBudgetsTests
             "A gym should be a want, though it is a fixed expense.");
     }
 
+    /// <summary>
+    /// Unit test to verify that the starting variable expenses include household supplies, as a need.
+    /// </summary>
+    [TestMethod]
+    public void ForRenter_AnyHousehold_StartsWithHouseholdSuppliesAsNeed()
+    {
+        // Arrange (Given)
+        Household household = new Household { People = [Person("Alex", HouseholdRole.Self)] };
+
+        // Act (When)
+        Budget budget = this._starters!.ForRenter(household, new BudgetMonth(2027, 1));
+        BudgetLine? supplies = budget.VariableExpenses
+            .FirstOrDefault(line => line.Name.Value == "Household supplies");
+
+        // Assert (Then)
+        Assert.IsNotNull(
+            supplies,
+            "The starting variable expenses should include household supplies.");
+        Assert.AreEqual(
+            new Money(50m),
+            supplies.Amount,
+            "Household supplies should start at $50.");
+        Assert.AreEqual(
+            Necessity.Need,
+            supplies.Necessity,
+            "Household supplies should be a need.");
+    }
+
     #endregion Public Methods
 
     #region Private Methods

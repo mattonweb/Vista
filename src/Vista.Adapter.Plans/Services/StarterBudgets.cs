@@ -181,6 +181,10 @@ internal sealed class StarterBudgets : IStarterBudgets
             Line("Clothing", 80m, PaymentFrequency.Monthly, Necessity.Need),
             Line("Personal care", 50m, PaymentFrequency.Monthly, Necessity.Need),
 
+            // Cleaning products, paper goods and the like. Below the Bureau of Labor Statistics' household average
+            // for housekeeping supplies ($844 a year in 2025), since the average household has more than one person.
+            Line("Household supplies", 50m, PaymentFrequency.Monthly, Necessity.Need),
+
             // Copays, prescriptions and what insurance does not cover. The Centers for Medicare and Medicaid Services
             // put out-of-pocket health spending near $1,630 a person in 2024; a young, healthy adult spends less.
             Line("Medical (out of pocket)", 50m, PaymentFrequency.Monthly, Necessity.Need),
