@@ -167,7 +167,7 @@
       <StackPanel>
         <TextBlock Classes="section" Text="Month by month" />
         <TextBlock TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,8"
-                   Text="A bill paid quarterly, twice a year or yearly lands in full in the months it is due; everything else, pay included, is a month's average." />
+                   Text="A bill paid quarterly, twice a year or yearly lands in full in the months it is due, and an expense with a first or last month counts only while it is paid; everything else, pay included, is a month's average." />
         <Grid ColumnDefinitions="*,140,140,140">
           <TextBlock Grid.Column="1" Classes="columnHead" Text="Take-home pay" />
           <TextBlock Grid.Column="2" Classes="columnHead" Text="Expenses" />
