@@ -113,7 +113,7 @@ public sealed class StarterBudgetsTests
 
         // Assert (Then)
         Assert.AreEqual(
-            new Money(53m),
+            new Money(64m),
             HealthInsurance(budget).Amount,
             "A household of one should start with single coverage.");
     }
@@ -137,7 +137,7 @@ public sealed class StarterBudgetsTests
 
         // Assert (Then)
         Assert.AreEqual(
-            new Money(242m),
+            new Money(287m),
             premium.Amount,
             "A household with a spouse should start with family coverage.");
         Assert.AreEqual(

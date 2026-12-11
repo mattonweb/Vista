@@ -22,6 +22,11 @@
   pixels), built from them by `BuildIcon.cs` (copied from Markpad's) and committed. The exe, the window and the
   installer carry it. Run `dotnet run src/Vista.Application.Desktop/Assets/Icon/BuildIcon.cs` after changing a
   drawing; it needs Windows and Edge.
+- **2026-12-10: the starting figures were checked.** Each figure in `StarterBudgets.cs` whose comment names a
+  publication was checked against that publication's latest edition, and the comment now gives the edition. Pay, the
+  health insurance premiums and rent changed; rent is now the median gross rent less the utility lines, since gross
+  rent includes them. Figures with no publication behind them (natural gas, water, internet, phone, car insurance,
+  fuel, clothing, personal care, dining out, miscellaneous) were not checked.
 
 Orientation for Claude Code sessions in this repository. It is **public** and exists for one purpose: Vista
 (Financial Vista), a desktop planning tool for personal finance. It is a side project of Matt's. Build it so that someone

@@ -6,29 +6,31 @@ using System.Linq;
 using Vista.Adapter.Plans.Contracts;
 
 /// <summary>
-/// Gives the budget a new plan starts from. The figures are round, approximate US amounts in today's dollars, chosen
-/// on 2026-12-06 from general knowledge of the publications each comment names; they are starting points for the
-/// person to change, not advice, and are due to be checked against the current publications.
+/// Gives the budget a new plan starts from. The figures are round, approximate US amounts in today's dollars. They
+/// are starting points for the person to change, not advice. Where a comment names a publication, the figure was
+/// checked against its latest edition on 2026-12-10, and the comment gives the edition; the other figures are
+/// typical amounts with no single publication behind them.
 /// </summary>
 internal sealed class StarterBudgets : IStarterBudgets
 {
     /// <summary>
-    /// Gross pay every two weeks: about $62,400 a year, near the Bureau of Labor Statistics' median usual earnings of
-    /// a full-time wage and salary worker (about $1,200 a week). Every two weeks is the most common US pay period.
+    /// Gross pay every two weeks: about $63,700 a year, near the Bureau of Labor Statistics' median usual weekly
+    /// earnings of a full-time wage and salary worker ($1,232 in the third quarter of 2026). Every two weeks is the
+    /// most common US pay period.
     /// </summary>
-    private const decimal GrossPayEveryTwoWeeks = 2400m;
+    private const decimal GrossPayEveryTwoWeeks = 2450m;
 
     /// <summary>
-    /// The worker's share of a health insurance premium for single coverage, every two weeks: about $1,370 a year,
-    /// near the Kaiser Family Foundation's Employer Health Benefits Survey average.
+    /// The worker's share of a health insurance premium for single coverage, every two weeks: about $1,660 a year,
+    /// near the Kaiser Family Foundation's 2026 Employer Health Benefits Survey average of $1,672.
     /// </summary>
-    private const decimal SingleCoverageEveryTwoWeeks = 53m;
+    private const decimal SingleCoverageEveryTwoWeeks = 64m;
 
     /// <summary>
-    /// The worker's share of a health insurance premium for family coverage, every two weeks: about $6,300 a year,
-    /// near the same survey's average.
+    /// The worker's share of a health insurance premium for family coverage, every two weeks: about $7,460 a year,
+    /// near the same survey's average of $7,471.
     /// </summary>
-    private const decimal FamilyCoverageEveryTwoWeeks = 242m;
+    private const decimal FamilyCoverageEveryTwoWeeks = 287m;
 
     #region Public Methods
 
@@ -49,8 +51,10 @@ internal sealed class StarterBudgets : IStarterBudgets
             {
                 Kind = HousingKind.Rent,
 
-                // Near the Census Bureau's American Community Survey median gross rent.
-                Payment = Line("Rent", 1400m, PaymentFrequency.Monthly, Necessity.Need),
+                // The Census Bureau's American Community Survey put the median gross rent at $1,487 a month in 2024.
+                // Gross rent includes utilities, which this budget lists apart, so rent here is that median less the
+                // electricity, natural gas and water lines below.
+                Payment = Line("Rent", 1250m, PaymentFrequency.Monthly, Necessity.Need),
             },
             FixedExpenses = FixedExpenses(),
             VariableExpenses = VariableExpenses(),
@@ -140,10 +144,12 @@ internal sealed class StarterBudgets : IStarterBudgets
         return
         [
 
-            // Near the National Association of Insurance Commissioners' average renters premium.
+            // The National Association of Insurance Commissioners' average renters premium, $180 a year. That is the
+            // latest it has published, for 2017.
             Line("Renters insurance", 180m, PaymentFrequency.Yearly, Necessity.Need),
 
-            // Below the Energy Information Administration's average residential bill, since an apartment is smaller.
+            // Below the Energy Information Administration's average residential bill ($144 a month in 2024), since
+            // an apartment is smaller.
             Line("Electricity", 130m, PaymentFrequency.Monthly, Necessity.Need),
             Line("Natural gas", 60m, PaymentFrequency.Monthly, Necessity.Need),
             Line("Water and sewer", 50m, PaymentFrequency.Monthly, Necessity.Need),
@@ -167,7 +173,8 @@ internal sealed class StarterBudgets : IStarterBudgets
         return
         [
 
-            // Near the Department of Agriculture's moderate-cost food plan for one adult.
+            // Near the Department of Agriculture's moderate-cost food plan for one adult aged 20 to 50: about $340 to
+            // $400 a month in 2026, before the 20 percent the department adds for a person who lives alone.
             Line("Groceries", 400m, PaymentFrequency.Monthly, Necessity.Need),
             Line("Dining out", 200m, PaymentFrequency.Monthly, Necessity.Want),
             Line("Fuel", 150m, PaymentFrequency.Monthly, Necessity.Need),
@@ -175,15 +182,16 @@ internal sealed class StarterBudgets : IStarterBudgets
             Line("Personal care", 50m, PaymentFrequency.Monthly, Necessity.Need),
 
             // Copays, prescriptions and what insurance does not cover. The Centers for Medicare and Medicaid Services
-            // put out-of-pocket health spending near $1,400 a person a year; a young, healthy adult spends less.
+            // put out-of-pocket health spending near $1,630 a person in 2024; a young, healthy adult spends less.
             Line("Medical (out of pocket)", 50m, PaymentFrequency.Monthly, Necessity.Need),
 
-            // Below the Bureau of Labor Statistics' household average for entertainment, which includes pets and
-            // hobbies a renter starting out may not have.
+            // Below the Bureau of Labor Statistics' household average for entertainment ($4,084 a year in 2025),
+            // which includes pets and hobbies a renter starting out may not have.
             Line("Entertainment", 100m, PaymentFrequency.Monthly, Necessity.Want),
 
-            // Birthdays and holidays as one yearly sum, near the National Retail Federation's holiday gift surveys, due
-            // in December, when most of it is spent.
+            // Birthdays and holidays as one yearly sum, due in December, when most of it is spent. The National
+            // Retail Federation's 2025 holiday survey put planned spending near $890 a person, food and decorations
+            // included, so gifts alone come to less.
             DueLine("Gifts", 600m, PaymentFrequency.Yearly, new MonthOfYear(12), Necessity.Want),
 
             // A personal choice, so it starts at zero for the person to enter their own.
